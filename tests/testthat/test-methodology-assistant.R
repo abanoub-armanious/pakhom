@@ -13,8 +13,8 @@
   base <- as.POSIXct("2024-01-01 18:00:00", tz = "UTC")
   tibble::tibble(
     std_id        = paste0("e", seq_len(n)),
-    std_text      = rep(c("scheduling keeps me up at night",
-                          "overwork episodes decreased on the new shift",
+    std_text      = rep(c("scheduling keeps me online after hours",
+                          "after-hours messages decreased under the new policy",
                           "went for a run this morning"),
                         length.out = n),
     std_timestamp = as.character(base + (seq_len(n) - 1L) * 3600 * 7),
@@ -27,10 +27,10 @@
 .relevance_json <- function() jsonlite::toJSON(list(
   research_focus_paraphrase = "How flexible scheduling affects focus and overwork.",
   relevance_criterion = paste0(
-    "A segment is on-focus when it links a flexible scheduling to either ",
-    "focus or overwork behavior: timing, schedule, or effectiveness."),
-  on_focus_examples = list("The late meetings keep me up at night",
-                           "My overtime urges dropped after the shift change"),
+    "A segment is on-focus when it links flexible scheduling to either ",
+    "focus or overwork, for example through meeting load or working hours."),
+  on_focus_examples = list("The late meetings keep me online after hours",
+                           "My after-hours messages dropped after the policy change"),
   off_focus_examples = list("I went for a run today", "The weather has been nice"),
   discrimination_principle = "On-focus segments tie scheduling to focus or overworking; adjacent ones mention only one in isolation."
 ), auto_unbox = TRUE)
@@ -79,7 +79,7 @@
   rel <- new_relevance_criterion(
     research_focus_paraphrase = "para",
     relevance_criterion = "A segment is on-focus if it links scheduling to focus or overworking.",
-    on_focus_examples = c("late meetings keep me up", "overtime urges dropped"),
+    on_focus_examples = c("late meetings keep me online", "after-hours messages dropped"),
     off_focus_examples = c("nice weather"),                 # length 1 -> tests array shape
     discrimination_principle = "link present vs absent",
     source = source)

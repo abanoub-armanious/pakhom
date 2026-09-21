@@ -50,19 +50,19 @@ test_that(".compute_subtheme_statistics uses exact subtheme membership (no subst
     name = "T",
     subthemes = list(
       create_subtheme(name = "Focus", description = "", codes = character(0)),
-      create_subtheme(name = "Deep-work quality", description = "", codes = character(0))
+      create_subtheme(name = "Focus quality", description = "", codes = character(0))
     )
   )
   data <- tibble::tibble(
     std_id = c("e1", "e2", "e3"),
     std_text = c("x", "y", "z"),
     theme_membership_T = c(1L, 1L, 1L),
-    subtheme_assignments = c("Focus", "Deep-work quality", "Deep-work quality"),
+    subtheme_assignments = c("Focus", "Focus quality", "Focus quality"),
     score = c(10, 20, 30)
   )
   stats <- pakhom:::.compute_subtheme_statistics(theme, data, metric_cols = "score")
   # "Focus" must match ONLY e1 (n=1). The old substring grepl() matched all
-  # three because "Focus" is a substring of "Deep-work quality" -> n=3.
+  # three because "Focus" is a substring of "Focus quality" -> n=3.
   expect_equal(stats[["Focus"]]$n, 1L)
-  expect_equal(stats[["Deep-work quality"]]$n, 2L)
+  expect_equal(stats[["Focus quality"]]$n, 2L)
 })

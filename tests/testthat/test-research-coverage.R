@@ -10,9 +10,9 @@
 .rc_fake_response <- function() {
   list(
     facets = list(
-      list(facet = "physical effects", coverage_level = "dispersed",
-           supporting_codes = list("Fatigue", "Stomach pain"),
-           landed_in_themes = list("Emotional Aftermath", "Behavioral Coping"),
+      list(facet = "meeting load", coverage_level = "dispersed",
+           supporting_codes = list("Meeting fatigue", "Calendar overload"),
+           landed_in_themes = list("After-hours Spillover", "Boundary Setting"),
            coverage_note = "Coded but spread across themes -- a valid emergent outcome."),
       list(facet = "focus", coverage_level = "not_surfaced",
            supporting_codes = list(), landed_in_themes = list(),
@@ -34,8 +34,8 @@
   # A minimal object with non-empty $themes is enough; ai_complete is mocked, so
   # the prompt's theme block content is irrelevant to these tests.
   list(themes = list(
-    list(name = "Emotional Aftermath", description = "guilt + shame after a overwork"),
-    list(name = "Behavioral Coping",   description = "restriction, exercise, hiding")
+    list(name = "After-hours Spillover", description = "work messages that run past the workday"),
+    list(name = "Boundary Setting",      description = "muting chats and logging off on time")
   ))
 }
 
@@ -51,12 +51,12 @@ test_that("research-coverage schema is OpenAI strict-mode valid", {
 })
 
 test_that(".coerce_coverage_facet keeps facets, vectorizes, and is defensive", {
-  f <- .coerce_coverage_facet(list(facet = "recovery", coverage_level = "central",
-        supporting_codes = list("Recovery strategy"),
-        landed_in_themes = list("Recovery"), coverage_note = "Forms its own theme."))
-  expect_identical(f$facet, "recovery")
+  f <- .coerce_coverage_facet(list(facet = "boundaries", coverage_level = "central",
+        supporting_codes = list("Boundary strategy"),
+        landed_in_themes = list("Boundaries"), coverage_note = "Forms its own theme."))
+  expect_identical(f$facet, "boundaries")
   expect_identical(f$coverage_level, "central")
-  expect_identical(f$supporting_codes, "Recovery strategy")
+  expect_identical(f$supporting_codes, "Boundary strategy")
   # out-of-enum level -> conservative descriptive bucket, never dropped or inflated
   f2 <- .coerce_coverage_facet(list(facet = "x", coverage_level = "BOGUS",
         landed_in_themes = list("A", "B")))
@@ -69,12 +69,12 @@ test_that(".coerce_coverage_facet keeps facets, vectorizes, and is defensive", {
 test_that("assess_research_coverage parses the AI response into a ResearchCoverage", {
   testthat::local_mocked_bindings(ai_complete = .rc_mock_ai())
   cov <- assess_research_coverage(
-    research_focus = "lived experience: emotional triggers, physical effects, focus",
+    research_focus = "remote work: after-hours messages, meeting load, focus",
     concepts = c("overwork", "focus"),
     theme_set = .rc_theme_set(), provider = list())
   expect_s3_class(cov, "ResearchCoverage")
   expect_equal(length(cov$facets), 2L)
-  expect_identical(cov$facets[[1]]$facet, "physical effects")
+  expect_identical(cov$facets[[1]]$facet, "meeting load")
   expect_identical(cov$facets[[1]]$coverage_level, "dispersed")
   expect_identical(cov$facets[[2]]$coverage_level, "not_surfaced")
   expect_match(cov$overall_note, "focus")
@@ -98,7 +98,7 @@ test_that("assess_research_coverage AUDITED path does not crash (research_covera
   audit <- init_audit_log(td, config = NULL)
   testthat::local_mocked_bindings(ai_complete = .rc_mock_ai())
   expect_no_error(
-    cov <- assess_research_coverage("focus: physical effects, focus", c("a"),
+    cov <- assess_research_coverage("remote work: meeting load, focus", c("a"),
              .rc_theme_set(), provider = list(), audit_log = audit)
   )
   expect_s3_class(cov, "ResearchCoverage")
@@ -111,8 +111,8 @@ test_that("assess_research_coverage AUDITED path does not crash (research_covera
 
 test_that("ResearchCoverage round-trips through serialize + the run-dir loader", {
   cov <- new_research_coverage(facets = list(
-    list(facet = "physical effects", coverage_level = "dispersed",
-         supporting_codes = c("Fatigue"), landed_in_themes = c("Aftermath", "Coping"),
+    list(facet = "meeting load", coverage_level = "dispersed",
+         supporting_codes = c("Meeting fatigue"), landed_in_themes = c("Spillover", "Boundaries"),
          coverage_note = "spread")),
     overall_note = "ok")
   td <- file.path(tempdir(), paste0("rc_arch_", as.integer(Sys.time())))
@@ -124,15 +124,15 @@ test_that("ResearchCoverage round-trips through serialize + the run-dir loader",
   expect_s3_class(back, "ResearchCoverage")
   expect_equal(length(back$facets), 1L)
   expect_identical(back$facets[[1]]$coverage_level, "dispersed")
-  expect_identical(back$facets[[1]]$landed_in_themes, c("Aftermath", "Coping"))
+  expect_identical(back$facets[[1]]$landed_in_themes, c("Spillover", "Boundaries"))
   expect_null(.load_research_coverage_from_run_dir(file.path(td, "nonexistent")))
 })
 
 test_that(".build_research_coverage_section renders facets + frames dispersion as valid; omits when empty", {
   cov <- new_research_coverage(facets = list(
-    list(facet = "physical effects", coverage_level = "dispersed",
-         supporting_codes = c("Fatigue", "Stomach pain"),
-         landed_in_themes = c("Emotional Aftermath", "Behavioral Coping"),
+    list(facet = "meeting load", coverage_level = "dispersed",
+         supporting_codes = c("Meeting fatigue", "Calendar overload"),
+         landed_in_themes = c("After-hours Spillover", "Boundary Setting"),
          coverage_note = "Spread across themes -- valid emergent grouping."),
     list(facet = "focus", coverage_level = "not_surfaced",
          supporting_codes = character(0), landed_in_themes = character(0),

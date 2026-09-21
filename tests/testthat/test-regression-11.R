@@ -4,18 +4,18 @@ test_that("export_qdpx recomputes a WRONG model offset to the true text position
   skip_if_not_installed("xml2")
   data <- data.frame(
     std_id = "e1",
-    std_text = "I really value my exercise routines every day.",
+    std_text = "I really value my calendar routines every day.",
     stringsAsFactors = FALSE
   )
-  true_start <- as.integer(regexpr("exercise routines", data$std_text,
+  true_start <- as.integer(regexpr("calendar routines", data$std_text,
                                    fixed = TRUE)[1] - 1L)   # 0-based
-  true_end <- true_start + nchar("exercise routines")
+  true_end <- true_start + nchar("calendar routines")
 
   state <- create_coding_state()
   state$codebook[["routines"]] <- list(
     code_key = "routines", code_name = "Routines", description = "d",
     type = "descriptive", frequency = 1L, entry_ids = "e1",
-    coded_segments = list(list(entry_id = "e1", text = "exercise routines",
+    coded_segments = list(list(entry_id = "e1", text = "calendar routines",
                                start_char = 0L, end_char = 5L))
   )
   # entry_results carries WRONG offsets (0..5 would slice "I rea"); the export
@@ -23,7 +23,7 @@ test_that("export_qdpx recomputes a WRONG model offset to the true text position
   state$entry_results[["e1"]] <- list(
     codes_assigned = "routines",
     coded_segments = list(list(code_key = "routines", code_name = "Routines",
-                               text = "exercise routines",
+                               text = "calendar routines",
                                start_char = 0L, end_char = 5L))
   )
   state$entries_processed <- "e1"

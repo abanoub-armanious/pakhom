@@ -220,7 +220,7 @@ test_that("Markdown round-trip preserves NULL linked_prior_memo as NA", {
 })
 
 test_that("Markdown round-trip handles bodies with apostrophes + quotes + colons", {
-  body <- "It's tough; \"bad\" feelings: \nthings like 'hopelessness' come up.\n\nKey takeaway: this isn't simple."
+  body <- "It's tough; \"optional\" meetings: \nthings like 'quick sync' come up.\n\nKey takeaway: this isn't simple."
   m_orig <- make_memo(body)
   md <- memo_to_markdown(m_orig)
   m_parsed <- markdown_to_memo(md)

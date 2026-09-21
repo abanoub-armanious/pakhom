@@ -41,7 +41,7 @@ test_that("Mode 3 construct_id matching is whitespace-tolerant", {
   skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
   spec <- load_framework_spec("tpb")
-  data <- tibble::tibble(std_id = "e1", std_text = "I intend to comply.")
+  data <- tibble::tibble(std_id = "e1", std_text = "I intend to log off on time.")
   mock_response <- jsonlite::toJSON(list(
     skipped = FALSE, skip_reason = "",
     coded_segments = list(list(text = "I intend", start_char = 0L, end_char = 8L,

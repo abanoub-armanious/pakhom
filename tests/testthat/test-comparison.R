@@ -231,7 +231,7 @@ test_that(".compare_codes classifies stable, renamed, new, dropped", {
   snap2 <- .load_run_snapshot(file.path(fixture_dir, "run_2026-01-02_120000"))
   result <- .compare_codes(list(snap1, snap2), snap2)
 
-  # "Poor Deep-work Quality" and "Overwork Triggers" should be stable
+  # "Back-to-back Meetings" and "Overtime Drivers" should be stable
   expect_true(nrow(result$pairwise$stable) >= 2)
 
   # "Calendar Churn" -> "Calendar Churn and Notification Overload" should be renamed
@@ -290,7 +290,7 @@ test_that(".match_themes_pairwise detects new and disappeared themes", {
   snap2 <- .load_run_snapshot(file.path(fixture_dir, "run_2026-01-02_120000"))
   result <- .match_themes_pairwise(snap1$themes, snap2$themes)
 
-  # "Emotional Regulation Struggles" disappeared, "Recovery and Coping Strategies" is new
+  # "Switching-off Struggles" disappeared, "Workload Rebalancing Strategies" is new
   total_themes <- nrow(result$persisted) + nrow(result$new) + nrow(result$disappeared)
   expect_true(total_themes > 0)
 })

@@ -5,7 +5,7 @@ test_that("cascade_theme_assignments maps entries through codes deterministicall
   # Create mock coding state
   state <- create_coding_state()
   state$codebook[["tool_helps"]] <- list(
-    code_name = "Scheduling helps overwork control", description = "",
+    code_name = "Scheduling keeps workload manageable", description = "",
     type = "descriptive", frequency = 3L,
     entry_ids = c("e1", "e2", "e3"), coded_segments = list()
   )
@@ -22,7 +22,7 @@ test_that("cascade_theme_assignments maps entries through codes deterministicall
   # Create theme set with merge history
   ts <- create_theme_set(list(
     list(id = 1, name = "Scheduling Benefits", description = "",
-         codes_included = "Scheduling helps overwork control"),
+         codes_included = "Scheduling keeps workload manageable"),
     list(id = 2, name = "Focus Problems", description = "",
          codes_included = "Focus disruption")
   ))
@@ -493,29 +493,29 @@ test_that("subtheme_assignments persists in cascade output", {
   # analytic data; the per-theme CSV export includes the column.
   # Build a minimal state + theme_set where cascade can route entries.
   state <- create_coding_state()
-  state$codebook[["food_addiction"]] <- list(
+  state$codebook[["meeting_overload"]] <- list(
     code_name = "Meeting Overload", description = "x",
     type = "descriptive", frequency = 2L,
     entry_ids = c("e1", "e2"),
     coded_segments = list(
-      list(entry_id = "e1", text = "ate too much", start_char = 0L, end_char = 12L),
-      list(entry_id = "e2", text = "overwork again", start_char = 0L, end_char = 11L)
+      list(entry_id = "e1", text = "ran overtime", start_char = 0L, end_char = 12L),
+      list(entry_id = "e2", text = "worked late", start_char = 0L, end_char = 11L)
     )
   )
   state$entry_results[["e1"]] <- list(
-    codes_assigned = "food_addiction", skipped = FALSE,
-    coded_segments = list(state$codebook[["food_addiction"]]$coded_segments[[1]])
+    codes_assigned = "meeting_overload", skipped = FALSE,
+    coded_segments = list(state$codebook[["meeting_overload"]]$coded_segments[[1]])
   )
   state$entry_results[["e2"]] <- list(
-    codes_assigned = "food_addiction", skipped = FALSE,
-    coded_segments = list(state$codebook[["food_addiction"]]$coded_segments[[2]])
+    codes_assigned = "meeting_overload", skipped = FALSE,
+    coded_segments = list(state$codebook[["meeting_overload"]]$coded_segments[[2]])
   )
 
   ts <- create_theme_set(themes = list(
-    list(name = "Overworking Patterns", description = "",
+    list(name = "Workload Patterns", description = "",
          subthemes = list(create_subtheme(
-           name = "Compulsive Overworking",
-           codes = list(create_code_object(key = "food_addiction",
+           name = "Back-to-back Meetings",
+           codes = list(create_code_object(key = "meeting_overload",
                                             name = "Meeting Overload",
                                             frequency = 2L))
          )))
@@ -527,5 +527,5 @@ test_that("subtheme_assignments persists in cascade output", {
 
   # subtheme_assignments column exists and is populated.
   expect_true("subtheme_assignments" %in% names(out))
-  expect_equal(out$subtheme_assignments, c("Compulsive Overworking", "Compulsive Overworking"))
+  expect_equal(out$subtheme_assignments, c("Back-to-back Meetings", "Back-to-back Meetings"))
 })

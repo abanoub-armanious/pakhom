@@ -139,8 +139,8 @@ test_that(".normalize_code_name strips numbered-list prefixes (root cause)", {
                "Meeting Overload")
   expect_equal(pakhom:::.normalize_code_name('1. Meeting Overload'),
                "Meeting Overload")
-  expect_equal(pakhom:::.normalize_code_name('  12. "Compulsive Overworking"  '),
-               "Compulsive Overworking")
+  expect_equal(pakhom:::.normalize_code_name('  12. "Calendar Overload"  '),
+               "Calendar Overload")
 })
 
 test_that(".normalize_code_name strips NEW: marker", {
@@ -190,7 +190,7 @@ test_that(".normalize_code_name handles NULL/NA/empty defensively", {
 
 test_that(".build_codebook_summary uses bare-bullet format (prompt fix)", {
   state <- create_coding_state()
-  state$codebook[["food_addiction"]] <- list(
+  state$codebook[["meeting_overload"]] <- list(
     code_name = "Meeting Overload", frequency = 100L,
     description = "Reports of meeting overload", type = "descriptive"
   )
@@ -899,8 +899,8 @@ test_that(".maybe_refresh_high_freq_descriptions refreshes high-freq codes", {
     type = "descriptive", frequency = 200L,
     entry_ids = c("e_a1", "e_a2"),
     coded_segments = list(
-      list(entry_id = "e_a1", text = "compulsive overworking after waking"),
-      list(entry_id = "e_a2", text = "overwork at family dinner")
+      list(entry_id = "e_a1", text = "answering messages right after logging on"),
+      list(entry_id = "e_a2", text = "checking email during family time")
     )
   )
   state$codebook[["hifreq_b"]] <- list(
@@ -909,7 +909,7 @@ test_that(".maybe_refresh_high_freq_descriptions refreshes high-freq codes", {
     type = "descriptive", frequency = 150L,
     entry_ids = c("e_b1"),
     coded_segments = list(
-      list(entry_id = "e_b1", text = "trouble focusing after scheduling")
+      list(entry_id = "e_b1", text = "trouble focusing between meetings")
     )
   )
 
@@ -1356,7 +1356,7 @@ test_that("T0.1: .code_entry_progressive attaches QuoteProvenance to verified se
   skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
 
-  entry_text <- "I had trouble focusing after starting the new scheduling."
+  entry_text <- "I had trouble focusing after chairing the daily call."
 
   # Mock returns one segment whose text IS verbatim in the entry -> verified
   mock_response <- jsonlite::toJSON(list(
@@ -1367,7 +1367,7 @@ test_that("T0.1: .code_entry_progressive attaches QuoteProvenance to verified se
       start_char       = 6L,
       end_char         = 22L,
       code             = "NEW: focus difficulty",
-      code_description = "Difficulty initiating or maintaining focus",
+      code_description = "Trouble concentrating during the workday",
       code_type        = "descriptive"
     ))
   ), auto_unbox = TRUE)
@@ -1581,7 +1581,7 @@ test_that(".build_quote_from_schema_path produces a model_freeform QuoteProvenan
   ai_meta$call_id <- "req_test"
   q <- pakhom:::.build_quote_from_schema_path(
     seg_text = "trouble focusing", seg_start = 6L, seg_end = 22L,
-    text = "I had trouble focusing after starting the scheduling",
+    text = "I had trouble focusing after chairing the daily call",
     entry_id = "e1", code_key = "focus_difficulty", ai_meta = ai_meta
   )
   expect_s3_class(q, "QuoteProvenance")
@@ -1610,12 +1610,12 @@ test_that(".build_quote_from_citations_path returns anthropic_citations_api on e
     list(type = "char_location", cited_text = "trouble focusing",
          document_index = 0L, document_title = "e1",
          start_char_index = 6L, end_char_index = 22L),
-    list(type = "char_location", cited_text = "the scheduling",
+    list(type = "char_location", cited_text = "the daily call",
          document_index = 0L, document_title = "e1",
          start_char_index = 38L, end_char_index = 52L)
   )
   documents <- list(list(id = "e1",
-                         text = "I had trouble focusing after starting the scheduling.",
+                         text = "I had trouble focusing after chairing the daily call.",
                          type = "data_entry"))
 
   q <- pakhom:::.build_quote_from_citations_path(
@@ -1635,7 +1635,7 @@ test_that(".build_quote_from_citations_path falls back to string match when emis
   ai_meta <- new.env(parent = emptyenv())
   ai_meta$model <- "m"; ai_meta$call_id <- "c"
   citations <- list(
-    list(type = "char_location", cited_text = "the scheduling",
+    list(type = "char_location", cited_text = "the daily call",
          document_index = 0L, document_title = "e1",
          start_char_index = 38L, end_char_index = 52L),
     list(type = "char_location", cited_text = "trouble focusing",
@@ -1643,11 +1643,11 @@ test_that(".build_quote_from_citations_path falls back to string match when emis
          start_char_index = 6L, end_char_index = 22L)
   )
   documents <- list(list(id = "e1",
-                         text = "I had trouble focusing after starting the scheduling.",
+                         text = "I had trouble focusing after chairing the daily call.",
                          type = "data_entry"))
 
   # seg_index=1 would emission-order-match citations[[1]] (cited_text =
-  # "the scheduling"), which doesn't match seg_text. String-match fallback
+  # "the daily call"), which doesn't match seg_text. String-match fallback
   # finds citations[[2]].
   q <- pakhom:::.build_quote_from_citations_path(
     seg_text = "trouble focusing", seg_index = 1L,
@@ -1704,7 +1704,7 @@ test_that("T0.1 part 3b: Anthropic provider triggers citations path; QuoteProven
   skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
 
-  entry_text <- "I had trouble focusing after starting the new scheduling."
+  entry_text <- "I had trouble focusing after chairing the daily call."
   # JSON without offsets: model returns text only; citations carry the offsets
   mock_response <- jsonlite::toJSON(list(
     skipped        = FALSE,
@@ -1712,7 +1712,7 @@ test_that("T0.1 part 3b: Anthropic provider triggers citations path; QuoteProven
     coded_segments = list(list(
       text             = "trouble focusing",
       code             = "NEW: focus difficulty",
-      code_description = "Difficulty initiating or maintaining focus",
+      code_description = "Trouble concentrating during the workday",
       code_type        = "descriptive"
     ))
   ), auto_unbox = TRUE)
@@ -1985,15 +1985,15 @@ test_that("T0.1 part 3b: Anthropic citations path handles multiple segments with
   skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
 
-  entry_text <- "I had trouble focusing. The scheduling helps."
+  entry_text <- "I had trouble focusing. The daily call helps."
   # Two segments, two citations, properly paired by emission order
   mock_response <- jsonlite::toJSON(list(
     skipped = FALSE, skip_reason = "",
     coded_segments = list(
       list(text = "trouble focusing",
            code = "NEW: focus_diff",   code_description = "x", code_type = "descriptive"),
-      list(text = "The scheduling helps",
-           code = "NEW: scheduling_efficacy", code_description = "y", code_type = "descriptive")
+      list(text = "The daily call helps",
+           code = "NEW: call_benefit", code_description = "y", code_type = "descriptive")
     )
   ), auto_unbox = TRUE)
 
@@ -2013,7 +2013,7 @@ test_that("T0.1 part 3b: Anthropic citations path handles multiple segments with
           list(type = "char_location", cited_text = "trouble focusing",
                document_index = 0L, document_title = "e1",
                start_char_index = 6L, end_char_index = 22L),
-          list(type = "char_location", cited_text = "The scheduling helps",
+          list(type = "char_location", cited_text = "The daily call helps",
                document_index = 0L, document_title = "e1",
                start_char_index = 24L, end_char_index = 44L)
         )
@@ -2035,10 +2035,10 @@ test_that("T0.1 part 3b: Anthropic citations path handles multiple segments with
   expect_equal(segs[[1]]$provenance$citation_source, "anthropic_citations_api")
   expect_equal(segs[[2]]$provenance$citation_source, "anthropic_citations_api")
   expect_equal(segs[[1]]$provenance$exact_text, "trouble focusing")
-  expect_equal(segs[[2]]$provenance$exact_text, "The scheduling helps")
+  expect_equal(segs[[2]]$provenance$exact_text, "The daily call helps")
   # Codebook has both codes
   expect_setequal(names(state$codebook),
-                  c("focus_diff", "scheduling_efficacy"))
+                  c("focus_diff", "call_benefit"))
 })
 
 # ==============================================================================

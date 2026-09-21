@@ -72,7 +72,7 @@ sample_data <- function(n = 10) {
       "Async messaging helps cut meetings but makes me check email late",
       "A short walk before work helps me concentrate and avoid burnout",
       "Overwork is worse on the weeks I skip my planning routine",
-      "My manager adjusted my workload and my hours normalized",
+      "My manager cut two recurring meetings and I stopped working late",
       "Tight deadlines trigger both my overtime and my stress"
     )[seq_len(n)],
     sentiment_score = round(runif(n, -1, 1), 2),

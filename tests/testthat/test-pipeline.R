@@ -94,16 +94,16 @@ create_test_db <- function(db_path, n_posts = 10) {
     subreddit = "test",
     title = paste0("Test title ", seq_len(n_posts)),
     body = c(
-      "I have trouble focusing after taking my scheduling at night and it really affects my daily routine",
-      "Overwork episodes have decreased since starting program with the new scheduling",
+      "I have trouble focusing after back-to-back calls in the evening and it really affects my daily routine",
+      "Overtime hours have decreased since the team adopted meeting-free Fridays",
       "The constant context-switching makes me feel exhausted all day long and I cannot function",
-      "My deep-work quality improved significantly with the new schedule adjustment last week",
-      "I feel anxious about overworking and it affects my focus patterns every single night",
-      "The scheduling helps control overtime urges but causes distraction which is very frustrating",
-      "A short walk before I log off helps me focus better and overwork less in the evenings",
-      "Weekend overwork is worse when I skip my scheduling for even one day",
-      "My manager adjusted my shift and my focus finally normalized after two weeks of changes",
-      "Stress triggers both my overwork and focus problems making everything much worse"
+      "My deep-work time grew noticeably once I started declining optional meetings last week",
+      "I feel stressed about overworking and it cuts into my family time every single week",
+      "The scheduling tool helps cap late work but adds notification noise which is very frustrating",
+      "Blocking my calendar in the morning helps me focus better and log off on time most days",
+      "Weekend overwork is worse in weeks when I skip my Friday planning session",
+      "My manager moved the team standups and my focus time finally improved after two meeting-free weeks",
+      "Stress drives both my overtime and my meeting overload making everything much worse"
     )[seq_len(n_posts)],
     author = paste0("user_", seq_len(n_posts)),
     score = seq_len(n_posts) * 10L,
@@ -268,7 +268,7 @@ test_that("export_results creates expected output files", {
   data$emerged_themes <- rep(c("Focus Fragmentation", "Policy Effectiveness"), 5)
   data$assigned_theme_list <- as.list(data$emerged_themes)
   data$theme_membership_Focus.Disruption <- rep(c(1L, 0L), 5)
-  data$theme_membership_Schedule.Efficacy <- rep(c(0L, 1L), 5)
+  data$theme_membership_Policy.Fit <- rep(c(0L, 1L), 5)
 
   ts <- mock_theme_set()
   config <- mock_config()

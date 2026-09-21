@@ -1,26 +1,26 @@
 [
   {
     "name": "Focus Fragmentation and Overwork",
-    "description": "Poor deep-work quality triggering overwork episodes",
+    "description": "Fragmented calendars pushing work into the evening",
     "entry_count": 5,
     "prevalence": "35.7%",
     "sentiment_tendency": "negative",
-    "codes_included": "poor deep-work quality; overwork triggers; nighttime overworking"
+    "codes_included": "back-to-back meetings; overtime drivers; weekend logins"
   },
   {
     "name": "Scheduling Tool Drawbacks",
-    "description": "Drawbacks of scheduling tools meant to curb overwork",
+    "description": "Downsides of scheduling tools meant to protect focus time",
     "entry_count": 4,
     "prevalence": "28.6%",
     "sentiment_tendency": "mixed",
     "codes_included": "calendar churn; reduced focus time; notification overload"
   },
   {
-    "name": "Emotional Regulation Struggles",
-    "description": "Difficulty managing stress that drives unhealthy overwork",
+    "name": "Switching-off Struggles",
+    "description": "Difficulty switching off that pulls work into personal time",
     "entry_count": 3,
     "prevalence": "21.4%",
     "sentiment_tendency": "negative",
-    "codes_included": "emotional overworking; stress response; mood swings"
+    "codes_included": "after-hours messages; always-on expectations; blurred work-home lines"
   }
 ]

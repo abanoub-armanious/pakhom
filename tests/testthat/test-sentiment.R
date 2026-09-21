@@ -116,8 +116,8 @@ test_that("analyze_sentiment populates all columns with mocked AI", {
   data <- tibble::tibble(
     std_id = paste0("e", 1:3),
     std_text = c(
-      "I feel terrible after overwork last night",
-      "The scheduling really helped me focus better",
+      "I feel terrible after another day of back-to-back calls",
+      "Blocking focus time on my calendar helped me get more done",
       "I am worried about the downsides of the new program"
     )
   )

@@ -24,7 +24,7 @@ test_that("Mode 2 narrow_intersection returns 5-8 theme range for 250-entry corp
 })
 
 test_that("Mode 2 broad focus large corpus matches empirical evidence", {
-  # An early calibration run: 250-entry corpus, broad emotional-triggers focus,
+  # An early calibration run: 250-entry corpus, broad affect-oriented focus,
   # produced 157 codes -> 7 themes in 3 substantive passes. The aid should
   # bracket that outcome.
   rec <- configuration_selection_aid(

@@ -598,12 +598,12 @@ test_that("set-based alpha is not inflated by sparse, distinct codes", {
   # words in each rater (disagreement). All 16 strings are chosen with no shared
   # 4-char prefixes so the conservative canonicalizer does not merge any of them.
   human_df <- tibble::tibble(entry_id = ids,
-    code_1 = c("distraction", "context switching", "overtime urges", "meeting fatigue",
+    code_1 = c("distraction", "context switching", "overtime creep", "meeting fatigue",
                "eye strain", "long hours", "irritability", "workload spikes"),
     code_2 = rep("", 8))
   ai_df <- tibble::tibble(entry_id = ids,
-    code_1 = c("distraction", "context switching", "overtime urges", "meeting fatigue",
-               "late nights", "restlessness", "burnout", "focus loss"),
+    code_1 = c("distraction", "context switching", "overtime creep", "meeting fatigue",
+               "late replies", "rework", "burnout", "focus loss"),
     code_2 = rep("", 8))
   hp <- file.path(tmp_dir, "h.csv"); ap <- file.path(tmp_dir, "a.csv")
   cp <- file.path(tmp_dir, "c.csv")

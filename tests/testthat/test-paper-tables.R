@@ -94,16 +94,16 @@ test_that(".format_metric_tag returns empty string when all metrics NA", {
   # Hierarchy: theme has 2 real subthemes + 0 virtual.
   list(
     name = "Daily routines",
-    description = "How participants weave the scheduling into daily life.",
+    description = "How participants weave focus blocks into the workday.",
     subthemes = list(
       create_subtheme(
         name = "Morning routine",
-        description = "Taking the scheduling first thing.",
+        description = "Blocking focus time first thing.",
         codes = list(create_code_object(key = "morning", name = "Morning"))
       ),
       create_subtheme(
         name = "Evening routine",
-        description = "Taking the scheduling at night.",
+        description = "Reviewing the schedule before logging off.",
         codes = list(create_code_object(key = "evening", name = "Evening"))
       )
     )
@@ -186,7 +186,7 @@ test_that(".compute_subtheme_statistics example quotes carry metric tags", {
   data <- tibble::tibble(
     std_id = c("e1", "e2"),
     std_text = c(
-      "I take it every morning right after I wake up because that is when I find I can stick to a routine.",
+      "I block my calendar every morning right after I log on because that is when I find I can stick to a routine.",
       "I review my plan every evening before I log off because that is when I have time to focus on the week ahead."
     ),
     sentiment_score = c(0.1, -0.1),

@@ -21,7 +21,7 @@ test_that("run_progressive_coding (Mode 3) pre-populates codebook with framework
   spec <- load_framework_spec("tpb")
   data <- tibble::tibble(
     std_id   = c("e1", "e2"),
-    std_text = c("I plan to take my scheduling every morning.",
+    std_text = c("I plan to block focus time every morning.",
                   "My manager expects me to follow this schedule.")
   )
 
@@ -30,7 +30,7 @@ test_that("run_progressive_coding (Mode 3) pre-populates codebook with framework
     jsonlite::toJSON(list(
       skipped = FALSE, skip_reason = "",
       coded_segments = list(list(
-        text = "I plan to take", start_char = 0L, end_char = 14L,
+        text = "I plan to block", start_char = 0L, end_char = 15L,
         construct_id = "intention", anomaly_reason = ""
       ))
     ), auto_unbox = TRUE),
@@ -326,7 +326,7 @@ test_that("Mode 3 .code_entry_progressive dispatch chooses framework path when f
   )
 
   pakhom:::.code_entry_progressive(
-    text = "I plan to take scheduling.",
+    text = "I plan to block focus time.",
     entry_id = "e1", entry_index = 1L, state = state,
     provider = mock_provider("anthropic"),
     config = list(max_retries_per_entry = 1L),
@@ -419,7 +419,7 @@ test_that("Mode 3 end-to-end: cascade_theme_assignments populates theme_membersh
   )
 
   ts <- apply_framework_themes(state, spec)
-  data <- tibble::tibble(std_id = "e1", std_text = "I plan to take scheduling.")
+  data <- tibble::tibble(std_id = "e1", std_text = "I plan to block focus time.")
   data <- cascade_theme_assignments(data, state, ts)
 
   # cascade_theme_assignments should have produced a theme_membership_*
@@ -454,7 +454,7 @@ test_that("enrich_themes preserves Mode 3 keywords (HIGH 3 regression)", {
 
   ts <- apply_framework_themes(state, spec)
   data <- tibble::tibble(std_id = "e1",
-                          std_text = "I plan to take scheduling every day.",
+                          std_text = "I plan to block focus time every day.",
                           sentiment_score = 0.5)
   data <- cascade_theme_assignments(data, state, ts)
   ts <- enrich_themes(ts, data, coding_state = state)
@@ -660,7 +660,7 @@ test_that(".build_tier0_source_block plumbs config through to bypass footnote", 
   # canonical Mode 3 + Anthropic shape), then verify the rendered
   # source block carries the bypass footnote when config indicates
   # Mode 3 + Anthropic.
-  src <- "I plan to take my scheduling every day."
+  src <- "I plan to block focus time every day."
   q <- make_quote("e1", "data_entry", src, 0L, 6L, "I plan",
                     citation_source = "model_freeform")
   q <- verify_quote(q, src)
@@ -800,11 +800,11 @@ test_that("Mode 3 report integration: generate_report writes an Rmd with Framewo
   # (e.g., .build_emotional_landscape) format without crashing.
   data <- tibble::tibble(
     std_id   = paste0("e", 1:6),
-    std_text = c("I plan to take it",
+    std_text = c("I plan to try it",
                   "My manager expects me to",
-                  "I always forget",
-                  "The rescheduling is tough",
-                  "I really don't think it helps",
+                  "I always get interrupted",
+                  "The meeting load is tough",
+                  "I really don't think the policy works",
                   "I have control over my schedule"),
     std_author = paste0("user", 1:6),
     sentiment_score = c(0.5, 0.4, -0.3, -0.5, -0.7, 0.6),

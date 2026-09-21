@@ -54,7 +54,7 @@ test_that("make_provocation accepts NULL provenance for observational categories
   # absent_voice is observational (no exact_text citation possible); the
   # constructor permits NULL provenance for these categories.
   p <- make_provocation(category = "absent_voice", theme_name = "T",
-                          reason = "Adolescents underrepresented",
+                          reason = "Junior staff underrepresented",
                           provenance = NULL)
   expect_s3_class(p, "Provocation")
   expect_null(p$provenance)
@@ -70,14 +70,14 @@ test_that("make_provocation rejects non-QuoteProvenance provenance", {
 })
 
 test_that("print.Provocation shows category, theme, citation when present", {
-  src <- "I plan to take scheduling every day from now on."
+  src <- "I plan to block focus time every day from now on."
   q <- make_quote("e1", "data_entry", src, 0L, 6L, "I plan",
                    citation_source = "model_freeform")
   q <- verify_quote(q, src)
   p <- make_provocation(
     category   = "counter_narrative",
     theme_name = "Schedule adoption",
-    reason     = "Frames scheduling taking as routine, not contested",
+    reason     = "Frames time-blocking as routine, not contested",
     provenance = q
   )
   out <- capture.output(print(p))
@@ -91,8 +91,8 @@ test_that("print.Provocation shows category, theme, citation when present", {
 test_that(".citation_to_provocation builds verified Provocation from real citation", {
   data <- tibble::tibble(
     std_id   = c("e1", "e2"),
-    std_text = c("I plan to take my scheduling every day from now on.",
-                  "My manager told me to follow this schedule carefully.")
+    std_text = c("I plan to block focus time every day from now on.",
+                  "My manager asked the team to keep Fridays meeting-free.")
   )
   ai_meta <- new.env(parent = emptyenv())
   ai_meta$model <- "claude-mock"; ai_meta$call_id <- "msg_test"
@@ -112,7 +112,7 @@ test_that(".citation_to_provocation builds verified Provocation from real citati
 })
 
 test_that(".citation_to_provocation drops citation referencing unknown entry_id", {
-  data <- tibble::tibble(std_id = "e1", std_text = "I plan to take scheduling.")
+  data <- tibble::tibble(std_id = "e1", std_text = "I plan to block focus time.")
   ai_meta <- new.env(parent = emptyenv())
   ai_meta$model <- "m"; ai_meta$call_id <- "c"
   cit <- list(entry_id = "GHOST", char_start = 0L, char_end = 5L,
@@ -127,7 +127,7 @@ test_that(".citation_to_provocation drops fabricated provocation citations (T0.1
   # entry exists but the exact_text doesn't appear in the source.
   data <- tibble::tibble(
     std_id = "e1",
-    std_text = "I plan to take scheduling every day from now on."
+    std_text = "I plan to block focus time every day from now on."
   )
   ai_meta <- new.env(parent = emptyenv())
   ai_meta$model <- "m"; ai_meta$call_id <- "c"
@@ -146,12 +146,12 @@ test_that(".citation_to_provocation drops fabricated provocation citations (T0.1
   data <- tibble::tibble(
     std_id   = paste0("e", 1:6),
     std_text = c(
-      "I plan to take my scheduling every day from now on.",
-      "My manager told me to follow this schedule carefully.",
-      "I always forget my time-blocks; the schedule is impossible to keep up.",
-      "The workload makes me skip shifts on weekends.",
-      "Honestly I don't think scheduling helps me at all.",
-      "Switching to flexible hours makes me feel like a different person."
+      "I plan to block focus time every day from now on.",
+      "My manager asked the team to keep Fridays meeting-free.",
+      "I always get dragged into meetings; the schedule never leaves room for deep work.",
+      "Back-to-back meetings push my focus work to weekends.",
+      "Honestly I don't think scheduling helps me get deep work done.",
+      "Switching to flexible hours gave me my evenings back."
     ),
     std_author = c("alice", "bob", "carol", "dave", "eve", "frank"),
     sentiment_score = c(0.5, 0.4, -0.3, -0.5, -0.7, 0.1),
@@ -177,12 +177,12 @@ test_that("provoke_counter_narrative returns verified provocations on mocked AI"
 
   data <- .smoke_data_with_themes()
   theme_entries <- data[1:3, ]
-  # e5 = "Honestly I don't think scheduling helps me at all."
-  # cite "scheduling helps" at the position it actually appears
+  # e5 = "Honestly I don't think scheduling helps me get deep work done."
+  # cite "scheduling helps" (verify_quote locates the exact text in e5)
   mock <- jsonlite::toJSON(list(provocations = list(
     list(entry_id = "e5", char_start = 25L, char_end = 41L,
          exact_text = "scheduling helps",
-         reason = "Respondent denies scheduling efficacy")
+         reason = "Respondent doubts that scheduling helps")
   )), auto_unbox = TRUE)
 
   local_mocked_bindings(
@@ -254,7 +254,7 @@ test_that("provoke_disconfirming_evidence returns verified provocations", {
   mock <- jsonlite::toJSON(list(provocations = list(
     list(entry_id = "e3", char_start = 19L, char_end = 27L,
          exact_text = "the sche",
-         reason = "Schedule fails contradict adoption")
+         reason = "Crowded schedule contradicts adoption")
   )), auto_unbox = TRUE)
   local_mocked_bindings(
     ai_complete = function(...) list(
@@ -280,11 +280,11 @@ test_that("provoke_alternative_interpretation returns N alternative names anchor
 
   data <- .smoke_data_with_themes()
   mock <- jsonlite::toJSON(list(
-    alternative_names = c("Routine maintenance", "Compliance under pressure"),
+    alternative_names = c("Routine maintenance", "Pressure to conform"),
     shared_quotes = list(list(
       entry_id = "e1", char_start = 0L, char_end = 6L,
       exact_text = "I plan",
-      reason = "Frames as plan; could read as compliance under pressure"
+      reason = "Frames as plan; could read as pressure to conform"
     ))
   ), auto_unbox = TRUE)
   local_mocked_bindings(
@@ -305,7 +305,7 @@ test_that("provoke_alternative_interpretation returns N alternative names anchor
   expect_length(provs, 2L)
   expect_equal(provs[[1]]$category, "alternative_interpretation")
   expect_equal(provs[[1]]$extra$alternative_name, "Routine maintenance")
-  expect_equal(provs[[2]]$extra$alternative_name, "Compliance under pressure")
+  expect_equal(provs[[2]]$extra$alternative_name, "Pressure to conform")
 })
 
 test_that("provoke_absent_voice returns NULL-provenance Provocations with dimension info", {
@@ -315,8 +315,8 @@ test_that("provoke_absent_voice returns NULL-provenance Provocations with dimens
   data <- .smoke_data_with_themes()
   mock <- jsonlite::toJSON(list(absent_segments = list(
     list(dimension = "demographic",
-         description = "No adolescent contributors",
-         reason = "Theme support comes only from adults"),
+         description = "No junior-staff contributors",
+         reason = "Theme support comes only from senior staff"),
     list(dimension = "temporal",
          description = "No entries from last 30 days",
          reason = "Recent perspectives missing")
@@ -349,13 +349,13 @@ test_that("provoke_assumption_surfacing returns alternative + erased terms", {
   data <- .smoke_data_with_themes()
   mock <- jsonlite::toJSON(list(
     alternative_terms = list(
-      list(term = "skip shifts",
+      list(term = "focus work",
            example_entry_id = "e4",
-           exact_text = "skip shifts")
+           exact_text = "focus work")
     ),
     erased_terms = list(
       list(term = "tool friction",
-           implication = "Researcher's framing focuses on routine, ignoring physical impact")
+           implication = "Researcher's framing focuses on routine, ignoring workload impact")
     )
   ), auto_unbox = TRUE)
 
@@ -378,7 +378,7 @@ test_that("provoke_assumption_surfacing returns alternative + erased terms", {
   # The alternative term provocation has provenance (citation present)
   alt <- Filter(function(p) !is.null(p$provenance), provs)
   expect_gte(length(alt), 1L)
-  expect_equal(alt[[1]]$extra$alternative_term, "skip shifts")
+  expect_equal(alt[[1]]$extra$alternative_term, "focus work")
   # The erased term has NULL provenance
   erased <- Filter(function(p) is.null(p$provenance), provs)
   expect_gte(length(erased), 1L)
@@ -399,20 +399,20 @@ test_that("run_provocateur_questioning iterates all categories per theme", {
   cn_response <- jsonlite::toJSON(list(provocations = list(list(
     entry_id = "e5", char_start = 18L, char_end = 25L,
     exact_text = "doesn't",
-    reason = "denies efficacy"
+    reason = "doubts the benefit"
   ))), auto_unbox = TRUE)
   ai_response <- jsonlite::toJSON(list(absent_segments = list(list(
     dimension = "demographic", description = "no x", reason = "y"
   ))), auto_unbox = TRUE)
   alt_response <- jsonlite::toJSON(list(
-    alternative_names = c("Compliance"),
+    alternative_names = c("Conformity"),
     shared_quotes = list(list(entry_id = "e1", char_start = 0L, char_end = 6L,
                                 exact_text = "I plan", reason = "anchor"))
   ), auto_unbox = TRUE)
   ass_response <- jsonlite::toJSON(list(
-    alternative_terms = list(list(term = "skip", example_entry_id = "e4",
-                                    exact_text = "skip")),
-    erased_terms = list(list(term = "side", implication = "x"))
+    alternative_terms = list(list(term = "weekends", example_entry_id = "e4",
+                                    exact_text = "weekends")),
+    erased_terms = list(list(term = "overtime", implication = "x"))
   ), auto_unbox = TRUE)
 
   responses <- list(cn_response, ai_response, alt_response, cn_response,
@@ -587,7 +587,7 @@ test_that("run_provocateur_questioning resume via resume_log is idempotent (no d
   mock <- jsonlite::toJSON(list(provocations = list(
     list(entry_id = "e5", char_start = 25L, char_end = 41L,
          exact_text = "scheduling helps",
-         reason = "Respondent denies scheduling efficacy")
+         reason = "Respondent doubts that scheduling helps")
   )), auto_unbox = TRUE)
   local_mocked_bindings(
     ai_complete = function(...) list(
@@ -671,7 +671,7 @@ test_that("AC7: every Provocation with a citation runs through verify_quote", {
 test_that(".citation_to_provocation emits a quote_verified record on success", {
   data <- tibble::tibble(
     std_id   = "e1",
-    std_text = "I plan to take my scheduling every day from now on."
+    std_text = "I plan to block focus time every day from now on."
   )
   ai_meta <- new.env(parent = emptyenv())
   ai_meta$model <- "claude-mock"; ai_meta$call_id <- "msg_test_qv"
@@ -784,7 +784,7 @@ test_that("alternative_interpretation emits names with NULL provenance when no a
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
   data <- tibble::tibble(
     std_id = "e1",
-    std_text = "I plan to take my scheduling every day from now on."
+    std_text = "I plan to block focus time every day from now on."
   )
   # The shared quote re-citation is fabricated (text not in the entry),
   # but the rival names are substantive challenges and must survive.
@@ -821,7 +821,7 @@ test_that("alternative_interpretation flags anchor_quote_verified=TRUE when the 
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
   data <- tibble::tibble(
     std_id = "e1",
-    std_text = "I plan to take my scheduling every day from now on."
+    std_text = "I plan to block focus time every day from now on."
   )
   mock_response <- jsonlite::toJSON(list(
     alternative_names = list("Scheduling Ambivalence"),

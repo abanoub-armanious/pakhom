@@ -1135,10 +1135,10 @@ test_that("v2 clustering prompt carries the singleton-vs-specific-instance steer
     }
   )
   codes <- list(
-    list(key = "c1", name = "Trigger meeting",
-         description = "A specific meeting that triggers a overwork."),
-    list(key = "c2", name = "Emotional trigger",
-         description = "An emotion that precedes a overwork.")
+    list(key = "c1", name = "Late-afternoon meeting",
+         description = "A specific late-afternoon meeting that pushes work into the evening."),
+    list(key = "c2", name = "Emotional cue",
+         description = "An emotion that comes right before a stretch of working late.")
   )
   leaves <- lapply(seq_along(codes), function(i) list(
     leaf_id = sprintf("leaf_p0_%d", i), leaf_type = "code",
@@ -1147,7 +1147,7 @@ test_that("v2 clustering prompt carries the singleton-vs-specific-instance steer
 
   ai_propose_clustering(leaves, pass_index = 1L, prior_history = list(),
                         codes = codes, provider = .v2_provider(),
-                        research_focus = "overwork triggers")
+                        research_focus = "overtime drivers")
 
   sp <- captured$system_prompt
   expect_true(is.character(sp) && nzchar(sp))

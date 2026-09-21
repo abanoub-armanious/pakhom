@@ -35,7 +35,7 @@ test_that("live_record_assignment appends JSONL line with expected fields", {
   tracker <- init_live_tracker(tmp_dir)
 
   seg <- list(
-    text = "I take my scheduling every morning.",
+    text = "I review my calendar every morning.",
     start_char = 0L, end_char = 35L,
     provenance = list(verification_status = "verified")
   )
@@ -65,7 +65,7 @@ test_that("live_snapshot_codebook atomically rewrites JSON", {
 
   codebook <- list(
     tool_helps = list(
-      code_name = "Scheduling helps", description = "general efficacy",
+      code_name = "Async tools help", description = "general usefulness",
       type = "descriptive", frequency = 5L, entry_ids = c("e1", "e2"),
       coded_segments = list(list(text = "x"), list(text = "y"))
     ),

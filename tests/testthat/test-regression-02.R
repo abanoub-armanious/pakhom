@@ -34,11 +34,11 @@ test_that(".select_cross_model_pair, with 3 models, pairs newest with the most-r
 test_that("two themes with identical codes but different model-chosen names are matched, not new+disappeared", {
   themes_a <- tibble::tibble(
     name = "Focus Fragmentation",
-    codes_included = list(c("waking_at_night", "cant_fall_asleep", "early_waking"))
+    codes_included = list(c("after_hours_pings", "cant_disconnect", "early_logins"))
   )
   themes_b <- tibble::tibble(
-    name = "Nighttime Wakefulness",  # very different label, identical codes
-    codes_included = list(c("waking_at_night", "cant_fall_asleep", "early_waking"))
+    name = "Always-on Availability",  # very different label, identical codes
+    codes_included = list(c("after_hours_pings", "cant_disconnect", "early_logins"))
   )
   res <- pakhom:::.match_themes_pairwise(themes_a, themes_b, threshold = 0.75)
   expect_equal(nrow(res$persisted), 1L)   # under the old 0.6*name+0.4*code blend this was 0

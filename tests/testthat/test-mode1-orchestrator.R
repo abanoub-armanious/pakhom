@@ -11,12 +11,12 @@
   tibble::tibble(
     std_id   = paste0("e", 1:6),
     std_text = c(
-      "I plan to take my scheduling every day from now on.",
-      "My manager told me to follow this schedule carefully.",
-      "I always forget my time-blocks; the schedule is impossible to keep up.",
-      "The workload makes me skip shifts on weekends.",
-      "Honestly I don't think scheduling helps me at all.",
-      "Switching to flexible hours makes me feel like a different person."
+      "I plan to block focus time every day from now on.",
+      "My manager asked the team to keep Fridays meeting-free.",
+      "I always get dragged into meetings; the schedule never leaves room for deep work.",
+      "Back-to-back meetings push my focus work to weekends.",
+      "Honestly I don't think scheduling helps me get deep work done.",
+      "Switching to flexible hours gave me my evenings back."
     ),
     std_author = c("alice", "bob", "carol", "dave", "eve", "frank"),
     theme_membership_Adoption  = rep(1L, 6),
@@ -31,7 +31,7 @@
          codes_included = "async_routine"),
     list(id = 2, name = "Resistance",
          description = "Resistance to the schedule",
-         codes_included = "skip")
+         codes_included = "pushback")
   ))
 }
 
@@ -598,7 +598,7 @@ test_that(".read_reflection_log_json re-classes nested Provocation + QuoteProven
   # silently emit NA-cited rows. The fix uses simplifyVector=FALSE +
   # explicit re-classing on read.
   log <- create_reflection_log()
-  src <- "I plan to take my scheduling every day."
+  src <- "I plan to block focus time every day."
   q <- make_quote("e1", "data_entry", src, 0L, 6L, "I plan",
                     citation_source = "model_freeform")
   q <- verify_quote(q, src)
@@ -803,7 +803,7 @@ test_that("compute_mode1_theme_stats provocation counts match log", {
   ts <- .mock_mode1_theme_set()
   log <- create_reflection_log()
   # Build two synthetic provocations against Adoption
-  src <- "I always forget my time-blocks; the schedule is impossible to keep up."
+  src <- "I always get dragged into meetings; the schedule never leaves room for deep work."
   q <- make_quote("e3", "data_entry", src, 0L, 8L, "I always",
                     citation_source = "model_freeform")
   q <- verify_quote(q, src)

@@ -10,8 +10,8 @@
 .qdpx_minimal_fixture <- function() {
   data <- data.frame(
     std_id     = c("e1", "e2"),
-    std_text   = c("First entry text about exercise routines.",
-                   "Second entry text about diet patterns."),
+    std_text   = c("First entry text about calendar routines.",
+                   "Second entry text about email patterns."),
     std_source = c("post", "comment"),
     std_author = c("user_a", "user_b"),
     std_date   = as.POSIXct(c("2026-01-01 10:00:00", "2026-01-02 12:00:00"),
@@ -26,7 +26,7 @@
     source_text        = data$std_text[1],
     start_char         = 23L,
     end_char           = 40L,
-    exact_text         = "exercise routines",
+    exact_text         = "calendar routines",
     citation_source    = "pipeline_derived"
   )
   state$codebook[["routines"]] <- list(
@@ -37,7 +37,7 @@
     frequency     = 1L,
     entry_ids     = "e1",
     coded_segments = list(
-      list(entry_id = "e1", text = "exercise routines",
+      list(entry_id = "e1", text = "calendar routines",
            start_char = 14L, end_char = 31L,
            provenance = prov)
     )
@@ -46,7 +46,7 @@
     codes_assigned = "routines",
     coded_segments = list(list(
       code_key = "routines", code_name = "Routines",
-      text = "exercise routines", start_char = 23L, end_char = 40L
+      text = "calendar routines", start_char = 23L, end_char = 40L
     ))
   )
   state$entries_processed <- c(state$entries_processed, "e1")
@@ -245,7 +245,7 @@ test_that("export_qdpx survives XML metachars + control chars + unicode", {
   ctrl <- "\x01"; vtab <- "\x0B"  # both illegal in XML 1.0 text
   bad_text <- paste0("amp & lt< gt> quote\" apos' ctrl", ctrl,
                      " vtab", vtab, " emoji \U0001F600 café.")
-  bad_name <- paste0("Focus & \"Wake\"<issues>", ctrl)
+  bad_name <- paste0("Focus & \"Meeting\"<issues>", ctrl)
 
   data <- data.frame(
     std_id = c("e1", "e2"),
@@ -417,7 +417,7 @@ test_that("QDPX export round-trips through pakhom's own .parse_qdpx_deep reader"
   r <- refs[refs$code_name == "Routines", ][1, ]
   expect_equal(as.integer(r$start_pos), 23L)
   expect_equal(as.integer(r$end_pos), 40L)
-  expect_equal(r$coded_text, "exercise routines")
+  expect_equal(r$coded_text, "calendar routines")
 })
 
 test_that("QDPX project.qde validates against the official XSD when available", {

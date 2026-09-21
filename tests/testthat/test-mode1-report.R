@@ -24,7 +24,7 @@ test_that("compute_provocation_provenance_stats returns empty shape for empty lo
 
 test_that("compute_provocation_provenance_stats walks provocations + extracts QuoteProvenance", {
   log <- create_reflection_log()
-  src <- "I always forget my time-blocks."
+  src <- "I always get dragged into meetings."
   q <- make_quote("e1", "data_entry", src, 0L, 8L, "I always",
                     citation_source = "model_freeform")
   q <- verify_quote(q, src)
@@ -34,7 +34,7 @@ test_that("compute_provocation_provenance_stats walks provocations + extracts Qu
   )
   log$provocations[[2]] <- make_provocation(
     category = "absent_voice", theme_name = "Adoption",
-    reason = "no adolescent voice",
+    reason = "no junior-staff voice",
     provenance = NULL  # observational; should NOT count
   )
 
@@ -94,7 +94,7 @@ test_that("generate_mode1_report rejects non-data.frame data", {
          codes_included = "y")
   ))
   log <- create_reflection_log()
-  src <- "I plan to take my scheduling every day."
+  src <- "I plan to block focus time every day."
   q <- make_quote("e1", "data_entry", src, 0L, 6L, "I plan",
                     citation_source = "model_freeform")
   q <- verify_quote(q, src)
@@ -282,9 +282,9 @@ test_that("Mode 1 with all-observational provocations does not falsely claim 'no
   log <- create_reflection_log()
   log$provocations[[1]] <- make_provocation(
     category = "absent_voice", theme_name = "T",
-    reason = "no adolescent voices",
+    reason = "no junior-staff voices",
     provenance = NULL,
-    extra = list(dimension = "demographic", description = "adolescents")
+    extra = list(dimension = "demographic", description = "junior staff")
   )
   log$provocation_attempts <- data.frame(
     theme_name = "T", category = "absent_voice",

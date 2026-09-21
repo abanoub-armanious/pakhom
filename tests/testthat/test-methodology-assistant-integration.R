@@ -30,7 +30,7 @@ test_that(".build_progressive_system_prompt keeps prior wording with NO relevanc
 test_that("the relevance-injection seam composes (prompt_block -> config -> coding prompt)", {
   rel <- new_relevance_criterion(
     relevance_criterion = "A segment is on-focus if it discusses meeting load.",
-    on_focus_examples  = c("I block my calendar at 9pm"),
+    on_focus_examples  = c("I block my calendar at 9am"),
     off_focus_examples = c("I went for a walk"),
     discrimination_principle = "ties to meeting load vs not",
     source = "ai")

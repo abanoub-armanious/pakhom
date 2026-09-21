@@ -1,26 +1,26 @@
 [
   {
     "name": "Focus Fragmentation and Overwork Risk",
-    "description": "Focus problems increasing vulnerability to overwork",
+    "description": "Fragmented calendars pushing more work into the evening",
     "entry_count": 6,
     "prevalence": "40.0%",
     "sentiment_tendency": "negative",
-    "codes_included": "poor deep-work quality; overwork triggers; nighttime overworking; focus deprivation effects"
+    "codes_included": "back-to-back meetings; overtime drivers; weekend logins; context-switching effects"
   },
   {
     "name": "Scheduling Tool Drawbacks and Fatigue",
-    "description": "Drawbacks and growing fatigue from scheduling tools",
+    "description": "Drawbacks and growing notification fatigue from scheduling tools",
     "entry_count": 3,
     "prevalence": "20.0%",
     "sentiment_tendency": "mixed",
-    "codes_included": "calendar churn; reduced focus time; notification overload; habituation to reminders"
+    "codes_included": "calendar churn; reduced focus time; notification overload; reminder blindness"
   },
   {
-    "name": "Recovery and Coping Strategies",
-    "description": "Strategies for managing overwork recovery",
+    "name": "Workload Rebalancing Strategies",
+    "description": "Ways teams rebalance workload and protect off-hours",
     "entry_count": 4,
     "prevalence": "26.7%",
     "sentiment_tendency": "positive",
-    "codes_included": "coping mechanisms; recovery progress; support systems"
+    "codes_included": "team support practices; workload rebalancing progress; async handoffs"
   }
 ]

@@ -206,11 +206,11 @@
     subreddit    = "test",
     title        = paste0("Test title ", seq_len(n_posts)),
     body = c(
-      "I have trouble focusing after taking my scheduling at night.",
-      "Overwork episodes have decreased since starting program.",
+      "I have trouble focusing after back-to-back calls in the evening.",
+      "Overtime hours have decreased since the new policy started.",
       "The constant context-switching makes me feel exhausted all day.",
-      "My deep-work quality improved significantly with the new schedule.",
-      "I feel anxious about overworking and it affects my focus patterns."
+      "My meeting load dropped noticeably with the new schedule.",
+      "I feel stressed about overworking and it affects my weekly planning."
     )[seq_len(n_posts)],
     author       = paste0("user_", seq_len(n_posts)),
     score        = seq_len(n_posts) * 10L,
@@ -592,8 +592,8 @@ test_that("AC8: run_mode1 produces Mode 1 artifact set (different from run_analy
 
   data <- tibble::tibble(
     std_id = paste0("e", 1:6),
-    std_text = c("plan to batch", "manager told me", "always forget",
-                  "tool friction", "doesn't help", "feel different"),
+    std_text = c("plan to block", "manager asked", "dragged into calls",
+                  "meeting load", "no deep work", "evenings back"),
     std_author = c("a", "b", "c", "d", "e", "f"),
     theme_membership_Adoption = rep(1L, 6)
   )

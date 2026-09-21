@@ -370,7 +370,7 @@ test_that("init_fabrication_log stamps the CSV when methodology_mode is set, and
 
 test_that("log_fabrication silently no-ops on non-fabricated quotes", {
   # The CSV is for fabrications only. Drifted, unverified, and verified
-  # quotes have other render-time programs and don't go in here.
+  # quotes have other render-time handling and don't go in here.
   td <- withr::local_tempdir()
   flog <- init_fabrication_log(td)
 
@@ -1033,14 +1033,14 @@ test_that("End-to-end (mocked Anthropic): coding run -> stats -> dashboard shows
   skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
 
-  entry_text <- "I had trouble focusing. The scheduling helps a lot."
+  entry_text <- "I had trouble focusing. The daily call helps a lot."
   mock_response <- jsonlite::toJSON(list(
     skipped = FALSE, skip_reason = "",
     coded_segments = list(
       list(text = "trouble focusing",
            code = "NEW: focus_diff", code_description = "x", code_type = "descriptive"),
-      list(text = "The scheduling helps",
-           code = "NEW: scheduling_efficacy", code_description = "y", code_type = "descriptive")
+      list(text = "The daily call helps",
+           code = "NEW: call_benefit", code_description = "y", code_type = "descriptive")
     )
   ), auto_unbox = TRUE)
 
@@ -1060,7 +1060,7 @@ test_that("End-to-end (mocked Anthropic): coding run -> stats -> dashboard shows
           list(type = "char_location", cited_text = "trouble focusing",
                document_index = 0L, document_title = "e1",
                start_char_index = 6L, end_char_index = 22L),
-          list(type = "char_location", cited_text = "The scheduling helps",
+          list(type = "char_location", cited_text = "The daily call helps",
                document_index = 0L, document_title = "e1",
                start_char_index = 24L, end_char_index = 44L)
         )
@@ -1095,7 +1095,7 @@ test_that("End-to-end (mocked OpenAI): dashboard shows model_freeform path engag
   skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
               "Requires testthat >= 3.1.5 for local_mocked_bindings")
 
-  entry_text <- "I had trouble focusing after the scheduling."
+  entry_text <- "I had trouble focusing after the daily call."
   mock_response <- jsonlite::toJSON(list(
     skipped = FALSE, skip_reason = "",
     coded_segments = list(list(

@@ -170,7 +170,7 @@ test_that("extract_manuscript_sections appends content for repeated section head
     "",
     "Theme 1: Focus Fragmentation",
     "Content about focus disruption patterns.",
-    "Participants reported difficulty falling asleep.",
+    "Participants reported difficulty staying on task.",
     "",
     "Theme 2: Scheduling Effects",
     "Content about scheduling effects on behavior.",
@@ -246,8 +246,8 @@ test_that("discover_study_folders finds matching directories", {
   on.exit(unlink(base, recursive = TRUE), add = TRUE)
 
   # Create study folders matching default pattern
-  dir.create(file.path(base, "dayvigo_study"), recursive = TRUE)
-  dir.create(file.path(base, "ozempic_study"), recursive = TRUE)
+  dir.create(file.path(base, "focus_study"), recursive = TRUE)
+  dir.create(file.path(base, "meetings_study"), recursive = TRUE)
   dir.create(file.path(base, "not_a_match"), recursive = TRUE)
 
   folders <- discover_study_folders(base, pattern = "study$")
@@ -322,7 +322,7 @@ test_that("generate_learning_context injects supplementary sections", {
             introduction = "This study investigates focus-scheduling interactions in remote workers.",
             methodology = "We applied reflexive thematic analysis following Braun and Clarke.",
             themes = "Theme 1: Focus disruption from scheduling friction.",
-            discussion = "The interplay between deep-work quality and overwork suggests a bidirectional relationship."
+            discussion = "The interplay between meeting load and after-hours messaging suggests a bidirectional relationship."
           )
         ),
         raw_data = NULL
@@ -423,9 +423,9 @@ test_that("parse_raw_data_files returns NULL for empty directory", {
 #
 # Earlier versions of .synthesize_cross_study_patterns injected hardcoded
 # scheduling-research opinions into the AI's learning context (a regex list
-# matching theme names to predefined "recurring categories" like 'tool friction',
-# 'program efficacy', 'schedule timing'; plus an unconditional narrative-arc
-# claim about themes moving from 'direct program effects' to 'broader
+# matching theme names to predefined "recurring categories" like 'workload
+# drivers' or 'policy adoption'; plus an unconditional narrative-arc
+# claim about themes moving from 'direct workload impacts' to 'broader
 # implications'). These tests pin that those forbidden strings never appear in
 # the function's output -- if a future change reintroduces them, these tests
 # fail loudly.
@@ -471,11 +471,11 @@ test_that("cross-study synthesis does NOT inject scheduling-research framing on 
   # and must NEVER appear in the output regardless of input
   forbidden <- c(
     "RECURRING categories",
-    "tool friction / unexpected drawbacks",
-    "program efficacy / outcomes",
-    "participant journey",
-    "direct program effects",
-    "tool friction and breakdowns",
+    "workload drivers / hidden costs",
+    "policy adoption / uptake",
+    "employee lifecycle",
+    "direct workload impacts",
+    "rework and workarounds",
     "broader implications",
     "Apply these same organizational principles",
     "CONTRASTING subthemes"
@@ -542,22 +542,22 @@ test_that(".build_study_roster returns empty for NULL or zero studies", {
 test_that(".build_study_roster names every study at the top", {
   three_studies <- structure(list(
     studies = list(
-      dayvigo = list(name = "dayvigo",
-                      codebook = data.frame(code_name = letters[1:10])),
-      ozempic = list(name = "ozempic",
-                      codebook = data.frame(code_name = letters[1:5])),
-      vyvanse = list(name = "vyvanse",
-                      codebook = data.frame(code_name = letters[1:3]))
+      focus_study = list(name = "focus_study",
+                         codebook = data.frame(code_name = letters[1:10])),
+      meetings_study = list(name = "meetings_study",
+                            codebook = data.frame(code_name = letters[1:5])),
+      commute_study = list(name = "commute_study",
+                           codebook = data.frame(code_name = letters[1:3]))
     ),
     n_studies = 3L
   ), class = "PreviousStudies")
   out <- pakhom:::.build_study_roster(three_studies)
-  expect_true(grepl("dayvigo", out, fixed = TRUE),
-              info = "dayvigo missing from roster")
-  expect_true(grepl("ozempic", out, fixed = TRUE),
-              info = "ozempic missing from roster (an audit-flagged study)")
-  expect_true(grepl("vyvanse", out, fixed = TRUE),
-              info = "vyvanse missing from roster (an audit-flagged study)")
+  expect_true(grepl("focus_study", out, fixed = TRUE),
+              info = "focus_study missing from roster")
+  expect_true(grepl("meetings_study", out, fixed = TRUE),
+              info = "meetings_study missing from roster")
+  expect_true(grepl("commute_study", out, fixed = TRUE),
+              info = "commute_study missing from roster")
   expect_true(grepl("equal weight", out, fixed = TRUE),
               info = "roster must include explicit equal-weight directive")
   expect_true(grepl("10 codes", out, fixed = TRUE))
@@ -586,17 +586,17 @@ test_that("study iteration order is deterministic + hash-shuffled", {
   # first depth-chunk in for_theming matches the hash's first study.
   studies <- structure(list(
     studies = list(
-      dayvigo = list(name = "dayvigo", codebook = data.frame(
+      focus_study = list(name = "focus_study", codebook = data.frame(
         code_name = "a", description = "", parent_code = NA_character_,
         frequency = 1L,
         stringsAsFactors = FALSE
       )),
-      ozempic = list(name = "ozempic", codebook = data.frame(
+      meetings_study = list(name = "meetings_study", codebook = data.frame(
         code_name = "b", description = "", parent_code = NA_character_,
         frequency = 1L,
         stringsAsFactors = FALSE
       )),
-      vyvanse = list(name = "vyvanse", codebook = data.frame(
+      commute_study = list(name = "commute_study", codebook = data.frame(
         code_name = "c", description = "", parent_code = NA_character_,
         frequency = 1L,
         stringsAsFactors = FALSE
@@ -614,7 +614,7 @@ test_that("study iteration order is deterministic + hash-shuffled", {
     character(1)
   ))]
   first_depth_chunk_study <- expected_order[1]
-  # Depth chunks include "### <STUDY> -" prefixes (uppercased at line 408).
+  # Depth chunks include "### <STUDY> -" prefixes (study names uppercased).
   # Find the FIRST such prefix in for_theming AFTER the roster block.
   roster_end <- regexpr("\n###", ctx1$for_theming, fixed = TRUE)
   if (roster_end > 0L) {

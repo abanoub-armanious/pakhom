@@ -207,9 +207,9 @@ test_that("subtheme table surfaces a fail-honest gap by name (R4) and computes n
 .make_methodology_bundle <- function(source = "ai") {
   rel <- new_relevance_criterion(
     research_focus_paraphrase = "How meeting load relates to deep-work quality.",
-    relevance_criterion = "On-focus if it connects scheduling (shift/timing) to a focus outcome.",
-    on_focus_examples  = c("I block my calendar at 9pm and focus well."),
-    off_focus_examples = c("I love this scheduling."),
+    relevance_criterion = "On-focus if it connects scheduling (calendar/timing) to a focus outcome.",
+    on_focus_examples  = c("I block my calendar at 9am and focus well."),
+    off_focus_examples = c("I love my new desk chair."),
     discrimination_principle = "Must tie scheduling to a FOCUS outcome.",
     source = source)
   mi <- new_metric_interpretation(
@@ -232,8 +232,8 @@ test_that(".build_methodology_setup_section renders criterion, examples, and tab
   expect_match(out, "Methodology Setup", fixed = TRUE)
   expect_match(out, "AI-articulated", fixed = TRUE)
   expect_match(out, "connects scheduling", fixed = TRUE)
-  expect_match(out, "I block my calendar at 9pm", fixed = TRUE)        # on-focus
-  expect_match(out, "I love this scheduling", fixed = TRUE)        # off-focus
+  expect_match(out, "I block my calendar at 9am", fixed = TRUE)        # on-focus
+  expect_match(out, "I love my new desk chair", fixed = TRUE)        # off-focus
   expect_match(out, "Must tie scheduling to a FOCUS", fixed = TRUE)
   expect_match(out, "<code>prim_median</code>", fixed = TRUE)      # auditable primitive id
   expect_match(out, "mean is misleading", fixed = TRUE)

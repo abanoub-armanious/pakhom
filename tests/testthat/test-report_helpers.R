@@ -88,10 +88,10 @@ test_that("LOW #6: theme names with special chars round-trip via theme_set", {
   # safe_col = paste0("theme_membership_", make.names(t$name)) for each
   # ORIGINAL name.
   special_names <- c(
-    "Scheduling's Role in Workload",                # apostrophe
-    "Self-Compassion and Recovery",                  # hyphen
-    "Stress, Body Weight & Physical Health",         # comma + ampersand
-    "Focus (Acute) Patterns / Onset Times"           # parens + slash
+    "Manager's Role in Workload",                    # apostrophe
+    "Self-Scheduling and Boundaries",                # hyphen
+    "Stress, Overtime & Commute Time",               # comma + ampersand
+    "Meeting (Recurring) Patterns / Start Times"     # parens + slash
   )
   safe_cols <- paste0("theme_membership_", make.names(special_names))
   data <- tibble::tibble(
@@ -108,8 +108,8 @@ test_that("LOW #6: theme names with special chars round-trip via theme_set", {
   }))
   result <- aggregate_overall_statistics(data, theme_set)
   # Every ORIGINAL theme name appears in the dashboard's themes_df
-  # (pre-fix, names like "Scheduling's Role in Workload" would have
-  # been corrupted to "Scheduling s Role in Workload").
+  # (pre-fix, names like "Manager's Role in Workload" would have
+  # been corrupted to "Manager s Role in Workload").
   for (n in special_names) {
     expect_true(n %in% result$themes$theme_name,
                 info = sprintf("theme '%s' missing from dashboard themes_df", n))
