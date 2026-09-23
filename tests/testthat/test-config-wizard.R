@@ -261,7 +261,7 @@ test_that(".wizard_input_defaults is the faithful inverse of .build_config_from_
     study_name = "My Study", research_focus = "RQ here", research_context = "forum data",
     concepts = "a, b, c", positionality = "my background",
     ai_provider = "anthropic", api_key_env = "ANTHROPIC_API_KEY",
-    model_primary = "claude-sonnet-4-20250514", model_fast = "claude-haiku-4-5-20251001",
+    model_primary = "claude-sonnet-5", model_fast = "claude-haiku-4-5-20251001",
     rpm = 4000, tpm = 700000, batch_delay = 0.7,
     database_path = "data/x.db", tables = "posts, comments", source_type = "generic",
     min_text_length = 15, max_text_length = 9000,
@@ -359,7 +359,7 @@ test_that("re-run save drops the stale provider block end-to-end", {
     study = list(name = "S", research_focus = "r"),
     ai = list(provider = "anthropic", anthropic = list(
       api_key_env = "ANTHROPIC_API_KEY",
-      models = list(primary = "claude-sonnet-4-20250514", fast = "claude-haiku-4-5-20251001")))
+      models = list(primary = "claude-sonnet-5", fast = "claude-haiku-4-5-20251001")))
   ), cfg)
   app <- config_wizard_app(cfg, .return_app = TRUE)
   shiny::testServer(app, {

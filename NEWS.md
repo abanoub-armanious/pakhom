@@ -8,6 +8,31 @@
   built-in COM-B framework therefore record a different `framework_hash` in
   `run_metadata.json` than the same run made with 1.1.0. Runs finalized under
   1.1.0 keep the framework copy archived with them.
+- The default Anthropic primary model is now `claude-sonnet-5`. The model
+  1.1.0 used, `claude-sonnet-4-20250514`, was retired by Anthropic on
+  2026-06-15, so on 1.1.0 defaults every Anthropic request to the primary
+  model fails.
+- The API key is now read from the environment variable that `api_key_env`
+  names. Earlier versions sent the variable's name instead of its value
+  whenever a configuration had no `api_key` field, which covers the bundled
+  template, so every request failed with an authentication error.
+- Anthropic models that do not accept a sampling temperature, including
+  `claude-sonnet-5`, now work. pakhom leaves the temperature out for them,
+  and the methods appendix of Mode 2 and Mode 3 reports marks those tasks as
+  "not sent." To keep temperature control, set `claude-sonnet-4-6` as the
+  primary model. Models that also refuse forced tool use, such as
+  `claude-opus-5-5`, are not yet supported.
+- The methods appendix now also marks the temperature as "not sent" for
+  tasks run on an OpenAI o-series model. These models never received one,
+  although earlier versions listed the configured value.
+- The bundled configuration template and the getting-started article now set
+  the Anthropic `fast` model to `claude-haiku-4-5-20251001`, matching the
+  package's built-in default.
+- The error raised when an AI request fails now reports the number of
+  attempts actually made. It previously reported the `max_retries` value even
+  when a permanent failure stopped the request after one attempt.
+- A structured Anthropic response cut short by the output token limit is
+  now reported as truncated.
 
 # pakhom 1.1.0
 

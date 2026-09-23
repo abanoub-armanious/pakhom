@@ -3821,9 +3821,14 @@ render_tier0_coverage_card.CorpusCoverage <- function(x, ...) {
         "|------|----------:|------------:|\n"
       )
       temps <- config$ai$temperature %||% list()
+      not_sent <- character(0)
       for (task_name in active_tasks) {
         config_temp <- temps[[task_name]] %||% "default"
-        if (task_name %in% names(runtime_temp_overrides)) {
+        task_model <- if (identical(task_name, "sentiment")) fast_model else model_name
+        if (!.model_accepts_temperature(provider_name, task_model)) {
+          temp_str <- "not sent"
+          not_sent <- c(not_sent, task_name)
+        } else if (task_name %in% names(runtime_temp_overrides)) {
           temp_str <- paste0(runtime_temp_overrides[[task_name]], "*")
         } else {
           temp_str <- as.character(config_temp)
@@ -3834,13 +3839,30 @@ render_tier0_coverage_card.CorpusCoverage <- function(x, ...) {
           temp_str, " |\n"
         )
       }
-      content <- paste0(content,
-        "\n*Call-site override: temperature pinned to 0 regardless of config to ",
-        "minimize run-to-run variance. Note: LLM inference is not guaranteed ",
-        "bit-identical across runs (especially on providers without a seed ",
-        "parameter), and coding / sentiment / insight / synthesis run at higher ",
-        "temperatures and are non-deterministic by design.\n\n"
-      )
+      starred <- setdiff(intersect(active_tasks, names(runtime_temp_overrides)), not_sent)
+      if (length(not_sent) == 0L) {
+        content <- paste0(content,
+          "\n*Call-site override: temperature pinned to 0 regardless of config to ",
+          "minimize run-to-run variance. Note: LLM inference is not guaranteed ",
+          "bit-identical across runs (especially on providers without a seed ",
+          "parameter), and coding / sentiment / insight / synthesis run at higher ",
+          "temperatures and are non-deterministic by design.\n\n"
+        )
+      } else {
+        if (length(starred) > 0L) {
+          content <- paste0(content,
+            "\n*Call-site override: temperature pinned to 0 regardless of config to ",
+            "minimize run-to-run variance.\n"
+          )
+        }
+        content <- paste0(content,
+          "\n\"Not sent\": the model used for this task does not accept a ",
+          "temperature setting, so pakhom leaves it out and sampling ",
+          "temperature was not controlled. LLM inference is not guaranteed ",
+          "bit-identical across runs, and tasks without a pinned temperature are ",
+          "non-deterministic by design.\n\n"
+        )
+      }
     }
   }
 

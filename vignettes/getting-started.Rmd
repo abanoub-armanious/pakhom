@@ -622,8 +622,8 @@ ai:
   anthropic:
     api_key_env: "ANTHROPIC_API_KEY"
     models:
-      primary: "claude-sonnet-4-20250514"
-      fast: "claude-sonnet-4-20250514"
+      primary: "claude-sonnet-5"
+      fast: "claude-haiku-4-5-20251001"
 ```
 
 ### Multi-Table Analysis

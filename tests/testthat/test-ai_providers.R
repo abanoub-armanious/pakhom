@@ -65,7 +65,7 @@ test_that("reasoning model detection works", {
   expect_true(is_reasoning("o4-mini"))
   expect_false(is_reasoning("gpt-4o"))
   expect_false(is_reasoning("gpt-4o-mini"))
-  expect_false(is_reasoning("claude-sonnet-4-20250514"))
+  expect_false(is_reasoning("claude-sonnet-5"))
 })
 
 test_that("task-specific temperature and max_tokens resolve correctly", {
@@ -159,7 +159,7 @@ test_that(".compute_prompt_hash distinguishes prompt, model, temperature, max_to
   expect_false(identical(base, pakhom:::.compute_prompt_hash(
     "prompt A", "different system", "gpt-4o", 0.3, 1000L, FALSE)))
   expect_false(identical(base, pakhom:::.compute_prompt_hash(
-    "prompt A", "system", "claude-sonnet-4-20250514", 0.3, 1000L, FALSE)))
+    "prompt A", "system", "claude-sonnet-5", 0.3, 1000L, FALSE)))
   expect_false(identical(base, pakhom:::.compute_prompt_hash(
     "prompt A", "system", "gpt-4o", 0.7, 1000L, FALSE)))
   expect_false(identical(base, pakhom:::.compute_prompt_hash(
@@ -779,4 +779,179 @@ test_that("a 429 with a non-JSON body keeps HTTP 429 visible and stays transient
   # the summary must keep the status visible while withholding the raw body.
   expect_match(msg, "HTTP 429", fixed = TRUE)
   expect_false(grepl("Too many requests", msg, fixed = TRUE))
+})
+
+
+test_that("the shipped config template agrees with the code defaults on models", {
+  yaml_path <- system.file("config", "default_config.yaml", package = "pakhom")
+  if (!nzchar(yaml_path)) {
+    yaml_path <- file.path("../../inst/config/default_config.yaml")
+  }
+  skip_if_not(file.exists(yaml_path), "default_config.yaml not on install path")
+  tpl <- yaml::read_yaml(yaml_path)
+  for (provider in c("anthropic", "openai")) {
+    defaults <- pakhom:::.default_models(provider)
+    template <- tpl[["ai"]][[provider]][["models"]]
+    expect_identical(template[["primary"]], defaults[["primary"]], info = provider)
+    expect_identical(template[["fast"]], defaults[["fast"]], info = provider)
+    built_in <- pakhom:::.config_defaults()[["ai"]][[provider]][["models"]]
+    expect_identical(built_in[["primary"]], defaults[["primary"]], info = provider)
+    expect_identical(built_in[["fast"]], defaults[["fast"]], info = provider)
+  }
+  skip_if_not_installed("shiny")
+  wizard <- pakhom:::.build_config_from_inputs(list(
+    methodology_mode = "codebook_collaborative", study_name = "s",
+    research_focus = "x", ai_provider = "anthropic"))
+  wizard_models <- wizard[["ai"]][["anthropic"]][["models"]]
+  anthropic <- pakhom:::.default_models("anthropic")
+  expect_identical(wizard_models[["primary"]], anthropic[["primary"]])
+  expect_identical(wizard_models[["fast"]], anthropic[["fast"]])
+})
+
+test_that("Anthropic models after the 4.6 generation are sent no temperature", {
+  opts <- pakhom:::.anthropic_request_options
+  for (m in c("claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5-20251001",
+              "claude-sonnet-4-5-20250929", "claude-opus-4-5-20251101",
+              "claude-sonnet-4-20250514", "claude-3-7-sonnet-20250219")) {
+    expect_true(opts(m)$temperature, info = m)
+    expect_false(opts(m)$thinking_off, info = m)
+  }
+  for (m in c("claude-sonnet-5", "claude-opus-4-7", "claude-opus-4-8", "claude-opus-5")) {
+    expect_false(opts(m)$temperature, info = m)
+    expect_true(opts(m)$thinking_off, info = m)
+  }
+  for (m in c("claude-opus-5-5", "claude-fable-5")) {
+    expect_false(opts(m)$temperature, info = m)
+    expect_false(opts(m)$thinking_off, info = m)
+  }
+  expect_false(pakhom:::.model_accepts_temperature("openai", "o3-mini"))
+  expect_true(pakhom:::.model_accepts_temperature("openai", "gpt-4o"))
+  expect_false(pakhom:::.model_accepts_temperature("anthropic", "claude-sonnet-5"))
+})
+
+test_that("the Anthropic request leaves out temperature where the model rejects it", {
+  skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
+              "Requires testthat >= 3.1.8 for local_mocked_bindings")
+  sent <- new.env(parent = emptyenv())
+  ok <- httr2::response(
+    status_code = 200,
+    headers = list("content-type" = "application/json"),
+    body = charToRaw(paste0('{"content":[{"type":"text","text":"ok"}],',
+                            '"stop_reason":"end_turn",',
+                            '"usage":{"input_tokens":1,"output_tokens":1}}'))
+  )
+  local_mocked_bindings(req_perform = function(req, ...) {
+    sent$body <- req$body$data
+    ok
+  }, .package = "pakhom")
+  pakhom:::.anthropic_completion(mock_provider("anthropic"), "p", NULL,
+                                 "claude-sonnet-5", 0.3, 100, FALSE)
+  expect_null(sent$body$temperature)
+  expect_identical(sent$body$thinking, list(type = "disabled"))
+  pakhom:::.anthropic_completion(mock_provider("anthropic"), "p", NULL,
+                                 "claude-sonnet-4-6", 0.3, 100, FALSE)
+  expect_identical(sent$body$temperature, 0.3)
+  expect_null(sent$body$thinking)
+})
+
+test_that("a structured Anthropic response cut short by max_tokens is flagged", {
+  skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
+              "Requires testthat >= 3.1.8 for local_mocked_bindings")
+  schema <- list(type = "object",
+                 properties = list(label = list(type = "string")),
+                 required = list("label"),
+                 additionalProperties = FALSE)
+  cut_short <- httr2::response(
+    status_code = 200,
+    headers = list("content-type" = "application/json"),
+    body = charToRaw(paste0('{"content":[{"type":"tool_use","name":"record_analysis",',
+                            '"input":{"label":"x"}}],"stop_reason":"max_tokens",',
+                            '"usage":{"input_tokens":1,"output_tokens":1}}'))
+  )
+  local_mocked_bindings(req_perform = function(...) cut_short, .package = "pakhom")
+  res <- pakhom:::.anthropic_completion(mock_provider("anthropic"), "p", NULL,
+                                        "claude-sonnet-5", 0.3, 100, FALSE,
+                                        response_schema = schema)
+  expect_identical(res$finish_reason, "length")
+
+  no_tool <- httr2::response(
+    status_code = 200,
+    headers = list("content-type" = "application/json"),
+    body = charToRaw(paste0('{"content":[{"type":"text","text":"partial"}],',
+                            '"stop_reason":"max_tokens",',
+                            '"usage":{"input_tokens":1,"output_tokens":1}}'))
+  )
+  local_mocked_bindings(req_perform = function(...) no_tool, .package = "pakhom")
+  err <- tryCatch(
+    pakhom:::.anthropic_completion(mock_provider("anthropic"), "p", NULL,
+                                   "claude-sonnet-5", 0.3, 100, FALSE,
+                                   response_schema = schema),
+    error = function(e) e)
+  expect_true(inherits(err, "pakhom_permanent_error"))
+  expect_match(conditionMessage(err), "cut short by max_tokens", fixed = TRUE)
+})
+
+test_that("a permanent failure reports the attempts actually made", {
+  skip_if_not(exists("local_mocked_bindings", envir = asNamespace("testthat")),
+              "Requires testthat >= 3.1.8 for local_mocked_bindings")
+  calls <- new.env(parent = emptyenv()); calls$n <- 0L
+  local_mocked_bindings(.anthropic_completion = function(...) {
+    calls$n <- calls$n + 1L
+    pakhom:::.stop_permanent("Anthropic API error (HTTP 404): model not found")
+  }, .package = "pakhom")
+  expect_error(ai_complete(mock_provider("anthropic"), "p", task = "coding",
+                           max_retries = 3),
+               "after 1 attempt(s)", fixed = TRUE)
+  expect_equal(calls$n, 1L)
+})
+
+test_that("the methods appendix says when a task's temperature was not sent", {
+  cfg <- list(
+    methodology = list(mode = "codebook_collaborative"),
+    analysis = list(themes = list(algorithm = "v2"),
+                    correlations = list(method = "spearman", adjust_method = "bonferroni",
+                                        dynamic_method = FALSE)),
+    ai = list(provider = "anthropic",
+              anthropic = list(models = list(primary = "claude-sonnet-5",
+                                             fast = "claude-haiku-4-5-20251001")),
+              max_tokens = list(coding = 4000, theming = 4000, sentiment = 1000),
+              temperature = list(coding = 0.3, theming = 0.4, sentiment = 0.1)),
+    study = list(research_focus = "x"))
+  appendix <- function(cfg) pakhom:::.build_methodology_appendix(
+    stats = list(), export_files = list(codes_file = "codes.csv"), config = cfg)
+  ap <- appendix(cfg)
+  expect_match(ap, "| coding | 4,000 | not sent |", fixed = TRUE)
+  expect_match(ap, "| theming | 4,000 | not sent |", fixed = TRUE)
+  expect_match(ap, "| sentiment | 1,000 | 0.1 |", fixed = TRUE)
+  expect_match(ap, "sampling temperature was not controlled", fixed = TRUE)
+  expect_match(ap, "not guaranteed bit-identical", fixed = TRUE)
+  expect_false(grepl("pinned to 0", ap, fixed = TRUE))
+
+  cfg$ai$anthropic$models$primary <- "claude-sonnet-4-6"
+  ap46 <- appendix(cfg)
+  expect_match(ap46, "| theming | 4,000 | 0* |", fixed = TRUE)
+  expect_match(ap46, "pinned to 0", fixed = TRUE)
+  expect_false(grepl("not sent", ap46, fixed = TRUE))
+
+  cfg$ai$anthropic$models$fast <- "claude-sonnet-5"
+  mixed <- appendix(cfg)
+  expect_match(mixed, "| sentiment | 1,000 | not sent |", fixed = TRUE)
+  expect_match(mixed, "| theming | 4,000 | 0* |", fixed = TRUE)
+  expect_match(mixed, "pinned to 0", fixed = TRUE)
+  expect_match(mixed, "not guaranteed bit-identical", fixed = TRUE)
+  expect_false(grepl("coding / sentiment", mixed, fixed = TRUE))
+})
+
+test_that("the API key comes from the variable api_key_env names, not its name", {
+  withr::local_envvar(ANTHROPIC_API_KEY = "sk-ant-test-from-env",
+                      OPENAI_API_KEY = "sk-test-from-env")
+  for (prov in c("anthropic", "openai")) {
+    env <- if (prov == "anthropic") "ANTHROPIC_API_KEY" else "OPENAI_API_KEY"
+    ai <- setNames(list(list(api_key_env = env)), prov)
+    expect_identical(create_ai_provider(prov, ai)$key_env$key, Sys.getenv(env),
+                     info = prov)
+    full <- structure(list(ai = c(list(provider = prov), ai)), class = "ThematicConfig")
+    expect_identical(create_ai_provider(prov, full)$key_env$key, Sys.getenv(env),
+                     info = prov)
+  }
 })

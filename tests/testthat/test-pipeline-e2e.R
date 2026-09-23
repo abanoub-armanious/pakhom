@@ -249,7 +249,7 @@
                       models = list(primary = "gpt-4o", fast = "gpt-4o-mini"),
                       rate_limits = list(rpm = 500, tpm = 150000)),
       anthropic = list(api_key = "sk-ant-test-fake-e2e",
-                         models = list(primary = "claude-sonnet-4-20250514"),
+                         models = list(primary = "claude-sonnet-5"),
                          rate_limits = list(rpm = 500, tpm = 150000))
     ),
     data = list(

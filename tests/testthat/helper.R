@@ -26,9 +26,8 @@ mock_provider <- function(provider_type = "openai") {
     provider = provider_type,
     key_env = key_env,
     models = list(
-      primary = if (provider_type == "openai") "gpt-4o" else "claude-sonnet-4-20250514",
-      fast = if (provider_type == "openai") "gpt-4o-mini" else "claude-sonnet-4-20250514",
-      reasoning = if (provider_type == "openai") "o3-mini" else NULL,
+      primary = if (provider_type == "openai") "gpt-4o" else "claude-sonnet-5",
+      fast = if (provider_type == "openai") "gpt-4o-mini" else "claude-haiku-4-5-20251001",
       embedding = if (provider_type == "openai") "text-embedding-3-small" else NULL
     ),
     rate_limits = list(

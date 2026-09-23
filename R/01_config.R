@@ -526,7 +526,7 @@ print.ThematicConfig <- function(x, ...) {
       anthropic = list(
         api_key_env = "ANTHROPIC_API_KEY",
         models = list(
-          primary = "claude-sonnet-4-20250514",
+          primary = "claude-sonnet-5",
           # A distinct, cheaper fast model for batch ops (sentiment); the
           # previous value duplicated primary, defeating ai_complete_fast() and
           # disagreeing with .default_models("anthropic").

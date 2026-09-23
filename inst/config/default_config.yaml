@@ -122,8 +122,8 @@ ai:
   anthropic:
     api_key_env: "ANTHROPIC_API_KEY"
     models:
-      primary: "claude-sonnet-4-20250514"
-      fast: "claude-sonnet-4-20250514"
+      primary: "claude-sonnet-5"
+      fast: "claude-haiku-4-5-20251001"
     rate_limits:
       requests_per_minute: 1000
       tokens_per_minute: 400000
@@ -142,6 +142,9 @@ ai:
 
   # Per-task temperatures. Coding/theming use a small amount of creativity;
   # sentiment is near-deterministic; insights and syntheses get a bit more.
+  # Models that take no temperature (Anthropic models after the 4.6
+  # generation, OpenAI o-series models) ignore these, and the report marks
+  # those tasks "not sent."
   temperature:
     coding: 0.3
     theming: 0.4

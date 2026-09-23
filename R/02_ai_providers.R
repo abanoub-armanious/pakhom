@@ -29,8 +29,10 @@ create_ai_provider <- function(provider = "openai", config = NULL) {
     temperature <- list()
   }
 
-  # Resolve API key: check direct api_key first, then env var
-  api_key <- provider_config$api_key %||% ""
+  # Resolve API key: check direct api_key first, then env var. [[ ]] matches
+  # exactly; $api_key would partially match api_key_env and return the
+  # variable's name instead of its value.
+  api_key <- provider_config[["api_key"]] %||% ""
   if (nchar(api_key) == 0 || api_key == "PASTE_YOUR_KEY_HERE") {
     key_env <- provider_config$api_key_env %||%
       if (provider == "openai") "OPENAI_API_KEY" else "ANTHROPIC_API_KEY"
@@ -112,7 +114,9 @@ create_ai_provider <- function(provider = "openai", config = NULL) {
 #' @param system_prompt Optional system prompt
 #' @param task Task name for looking up max_tokens/temperature defaults
 #' @param model Model override (NULL uses models$primary)
-#' @param temperature Temperature override
+#' @param temperature Temperature override. It is not sent to models that
+#'   reject one: OpenAI o-series models and Anthropic models after the 4.6
+#'   generation.
 #' @param max_tokens Max tokens override
 #' @param json_mode Logical: request JSON response format
 #' @param max_retries Number of retry attempts on failure
@@ -295,7 +299,7 @@ ai_complete <- function(provider, prompt, system_prompt = NULL,
   }
 
   stop(sprintf("AI request failed after %d attempt(s): %s",
-               max_retries, last_error$message %||% "unknown error"))
+               attempt, last_error$message %||% "unknown error"))
 }
 
 #' Raise a non-retryable ("permanent") API error
@@ -572,9 +576,14 @@ ai_complete_fast <- function(provider, prompt, system_prompt = NULL,
   body <- list(
     model = model,
     messages = messages,
-    max_tokens = max_tokens,
-    temperature = temperature
+    max_tokens = max_tokens
   )
+  request_options <- .anthropic_request_options(model)
+  if (request_options$temperature) {
+    body$temperature <- temperature
+  } else if (request_options$thinking_off) {
+    body$thinking <- list(type = "disabled")
+  }
 
   if (nchar(effective_system) > 0) {
     body$system <- effective_system
@@ -634,13 +643,17 @@ ai_complete_fast <- function(provider, prompt, system_prompt = NULL,
       }
     }
     if (is.null(tool_block) || is.null(tool_block$input)) {
-      .stop_permanent("Anthropic API: forced tool_use returned no record_analysis call")
+      .stop_permanent(if (identical(parsed$stop_reason, "max_tokens")) {
+        "Anthropic API: structured response cut short by max_tokens"
+      } else {
+        "Anthropic API: forced tool_use returned no record_analysis call"
+      })
     }
     content <- as.character(jsonlite::toJSON(tool_block$input, auto_unbox = TRUE))
-    # tool_use was forced so stop_reason is always "tool_use" -- map to "stop"
-    # because semantically this was a normal completion, not the model
-    # choosing to invoke an external tool.
-    finish_reason <- "stop"
+    # A forced tool call normally ends with stop_reason "tool_use", which is a
+    # normal completion here. "max_tokens" still means the output was cut
+    # short, so it maps to "length" and the truncation warning below fires.
+    finish_reason <- if (identical(parsed$stop_reason, "max_tokens")) "length" else "stop"
   } else {
     # Concatenate text from ALL text blocks in the response (when citations
     # are enabled the model emits multiple text blocks interleaved with
@@ -1098,12 +1111,46 @@ compute_embeddings <- function(provider, texts, model = NULL) {
   grepl("^(o1|o3|o4)", model, ignore.case = TRUE)
 }
 
+#' Request options an Anthropic model accepts
+#'
+#' Claude models up to the 4.6 generation take a sampling temperature. Later
+#' models reject one. Of those, \code{claude-sonnet-5} and the Opus models
+#' from 4.7 to 5 accept \code{thinking = disabled}, which keeps them on the
+#' same no-thinking path as earlier models.
+#' @param model Model name string
+#' @return A list with logical elements \code{temperature} and
+#'   \code{thinking_off}.
+#' @keywords internal
+.anthropic_request_options <- function(model) {
+  m <- tolower(as.character(model %||% ""))
+  temperature <- grepl("^claude-(instant|2|3)", m) ||
+    grepl("^claude-(opus|sonnet|haiku)-4(-[0-6])?(-[0-9]{8}|-latest)?$", m)
+  thinking_off <- !temperature &&
+    m %in% c("claude-sonnet-5", "claude-opus-4-7", "claude-opus-4-8", "claude-opus-5")
+  list(temperature = temperature, thinking_off = thinking_off)
+}
+
+#' Whether pakhom sends a sampling temperature to a model
+#'
+#' OpenAI o-series models and Anthropic models after the 4.6 generation do
+#' not accept one, so their requests leave it out.
+#' @param provider Provider name
+#' @param model Model name string
+#' @keywords internal
+.model_accepts_temperature <- function(provider, model) {
+  if (identical(provider, "anthropic")) {
+    .anthropic_request_options(model)$temperature
+  } else {
+    !.is_reasoning_model(model %||% "")
+  }
+}
+
 .default_models <- function(provider) {
   if (provider == "openai") {
-    list(primary = "gpt-4o", fast = "gpt-4o-mini", reasoning = "o3-mini",
+    list(primary = "gpt-4o", fast = "gpt-4o-mini",
          embedding = "text-embedding-3-small")
   } else {
-    list(primary = "claude-sonnet-4-20250514", fast = "claude-haiku-4-5-20251001")
+    list(primary = "claude-sonnet-5", fast = "claude-haiku-4-5-20251001")
   }
 }
 

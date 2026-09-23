@@ -30,7 +30,9 @@ ai_complete(
 
 \item{model}{Model override (NULL uses models$primary)}
 
-\item{temperature}{Temperature override}
+\item{temperature}{Temperature override. It is not sent to models that
+reject one: OpenAI o-series models and Anthropic models after the 4.6
+generation.}
 
 \item{max_tokens}{Max tokens override}
 
