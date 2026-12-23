@@ -9,7 +9,7 @@
 # with YAML frontmatter + persistence + load.
 #
 # Memo schema:
-#   id                : memo_<ISO-timestamp-with-dashes>_<3-char-suffix>
+#   id                : memo_<ISO-timestamp-with-dashes>_<8-char-suffix>
 # timestamp : I (with Z / +HHMM)
 #   author            : free-text (default "researcher")
 #   type              : operational | coding | theoretical | positionality
@@ -46,12 +46,12 @@
 
 #' Generate a deterministic-ish memo id
 #'
-#' Format: \code{memo_<ISO8601-with-dashes>_<3-char-random-suffix>}.
-#' The timestamp is the canonical ordering key (chronological). The 3-char
-#' suffix avoids collisions when two memos are added in the same second --
-#' e.g., during a fast batch of provocation responses. The random
-#' component is drawn from \code{[a-z0-9]} so the id is filesystem-safe
-#' and shell-safe without quoting.
+#' Format: \code{memo_<ISO8601-with-dashes>_<8-char-random-suffix>}.
+#' The timestamp is the canonical ordering key (chronological). The
+#' suffix tells memos apart that are added in the same second, for
+#' example during a fast batch of provocation responses. It is drawn from
+#' \code{[a-z0-9]} so the id is filesystem-safe and shell-safe without
+#' quoting.
 #'
 #' @param timestamp I timestamp (defaults to now). Colons in the
 #'   time portion are converted to dashes so the id is path-safe on
@@ -64,8 +64,9 @@
   }
   # Convert "2026-05-03T10:33:00-0400" -> "2026-05-03T10-33-00-0400"
   ts_safe <- gsub(":", "-", timestamp, fixed = TRUE)
-  # 3-char random suffix
-  suffix <- paste0(sample(c(letters, 0:9), 3L, replace = TRUE), collapse = "")
+  # persist_memos() names each file after the id, so a repeated id would
+  # overwrite a memo. Three characters repeated too easily.
+  suffix <- paste0(sample(c(letters, 0:9), 8L, replace = TRUE), collapse = "")
   paste0("memo_", ts_safe, "_", suffix)
 }
 

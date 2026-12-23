@@ -15,11 +15,11 @@ Windows.}
 Character: a memo id.
 }
 \description{
-Format: \code{memo_<ISO8601-with-dashes>_<3-char-random-suffix>}.
-The timestamp is the canonical ordering key (chronological). The 3-char
-suffix avoids collisions when two memos are added in the same second --
-e.g., during a fast batch of provocation responses. The random
-component is drawn from \code{[a-z0-9]} so the id is filesystem-safe
-and shell-safe without quoting.
+Format: \code{memo_<ISO8601-with-dashes>_<8-char-random-suffix>}.
+The timestamp is the canonical ordering key (chronological). The
+suffix tells memos apart that are added in the same second, for
+example during a fast batch of provocation responses. It is drawn from
+\code{[a-z0-9]} so the id is filesystem-safe and shell-safe without
+quoting.
 }
 \keyword{internal}

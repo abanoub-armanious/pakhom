@@ -62,10 +62,13 @@ test_that("make_memo NULL/empty linked_prior_memo becomes NA_character_", {
   expect_true(is.na(m2$linked_prior_memo))
 })
 
-test_that("make_memo generates unique ids on rapid construction", {
-  ids <- character(50)
-  for (i in seq_len(50)) ids[i] <- make_memo("x")$id
-  expect_equal(length(unique(ids)), 50L)
+test_that("make_memo gives memos of the same second different ids", {
+  # Enough ids that a suffix of three characters would repeat one every time.
+  ids <- vapply(seq_len(2000), function(i) {
+    make_memo("x", timestamp = "2026-01-15T10:33:00+0000")$id
+  }, character(1))
+  expect_equal(anyDuplicated(ids), 0L)
+  expect_match(ids, "^memo_2026-01-15T10-33-00\\+0000_[a-z0-9]{8}$")
 })
 
 test_that("print.Memo produces a structured summary", {

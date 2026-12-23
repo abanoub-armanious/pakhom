@@ -76,6 +76,9 @@
   that the filters now drop is missing from the reloaded corpus, so
   `verify_quotes()` marks its quotes `drifted` and `export_qdpx()` leaves out
   its coded segments.
+- Memo IDs now end in eight random characters instead of three. Two memos
+  created in the same second could get the same ID, and `persist_memos()` then
+  kept only the later one on disk.
 
 # pakhom 1.1.0
 
