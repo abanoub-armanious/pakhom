@@ -174,6 +174,54 @@ preprocess_text <- function(data, config = list()) {
   cleaned
 }
 
+# A u/ or r/ right after a Latin letter or an ASCII digit belongs to a word
+# (manager/lead). One or two combining marks after the letter do not change
+# that, and the letter of an escape such as \n does not count. Modifier letters
+# are not counted as letters, and neither are the ordinal indicators, whose
+# bytes can end a UTF-8 character when text is read byte by byte. After any
+# other character, letters of other scripts included, a mention is removed.
+.LATIN_LETTER_RE  <- "[^\\P{L}\\P{Latin}\\p{Lm}\\x{AA}\\x{BA}]"
+.ESCAPE_END_RE    <- "(?<=\\\\[nrt])"  # the escape letter after a literal backslash, [nrt] only
+.MENTION_START_RE <- sprintf(paste0(
+  "(?:%2$s|",
+  "(?<!%1$s)(?<![0-9])(?<!%1$s\\p{M})(?<!%1$s\\p{M}\\p{M}))"
+), .LATIN_LETTER_RE, .ESCAPE_END_RE)
+.NAME_CHARS       <- "\\p{L}\\p{M}\\p{Nd}\\p{Nl}_"  # characters of a mention name
+.ESCAPED_UNDERSCORE_RE <- "\\\\_"  # markdown-escaped underscore inside a name
+# A Reddit name never runs into a u/ or r/ that starts another mention. It may
+# contain hyphens but not begin with one, and a hyphen joins it only when no
+# such mention follows.
+.REDDIT_CHAR_RE   <- sprintf(
+  "(?:(?!%s[ur]/)[%s]|%s)", .MENTION_START_RE, .NAME_CHARS, .ESCAPED_UNDERSCORE_RE
+)
+.REDDIT_NAME_RE   <- sprintf("%1$s(?:%1$s|-(?![ur]/))*", .REDDIT_CHAR_RE)
+.REDDIT_USER_RE   <- paste0(.MENTION_START_RE, "u/", .REDDIT_NAME_RE)
+.SUBREDDIT_RE     <- sprintf("%sr/(?:%s)+", .MENTION_START_RE, .REDDIT_CHAR_RE)
+# Profile paths that URL removal leaves in place: /user/<name> right after a
+# dotted host name (example.com/user/<name>, with or without a port), or at the
+# start of a word. Both keep the slash. The second form needs a lower-case r, so
+# a pair of words such as /USER/ADMIN stays.
+.USER_PATH_HOST_RE <- sprintf(
+  "(\\.(?i:[a-z][a-z0-9-]{1,62})(?::[0-9]{1,5})?)/(?i:user)/%s", .REDDIT_NAME_RE
+)
+.USER_PATH_RE      <- sprintf("%s/(?i:use)r/%s", .MENTION_START_RE, .REDDIT_NAME_RE)
+# Chained handles (@alice@bob) are removed together. A handle glued to the end
+# of a word stays only when what follows the @ reads as an email domain: a label
+# that may have hyphens inside, then a dot and an ASCII letter or digit, as in
+# jane.doe@example.com. A word ends in a letter or a digit; one or two
+# underscores may follow it, or one or two combining marks after a letter. An
+# underscore or a mark with no word before it, as in _@alice_ or after most
+# emoji, does not count.
+.NO_WORD_BEFORE_RE <- paste0(
+  "(?<![\\p{L}\\p{N}])(?<![\\p{L}\\p{N}]_)(?<![\\p{L}\\p{N}]__)",
+  "(?<!\\p{L}\\p{M})(?<!\\p{L}\\p{M}\\p{M})"
+)
+.AT_MENTION_RE    <- sprintf(paste0(
+  "(?:%1$s|%4$s|",
+  "(?!@[\\p{L}\\p{M}\\p{Nd}_]+(?:-+[\\p{L}\\p{M}\\p{Nd}_]+)*\\.[A-Za-z0-9]))",
+  "(?:@(?:[%2$s]|%3$s)+)+"
+), .ESCAPE_END_RE, .NAME_CHARS, .ESCAPED_UNDERSCORE_RE, .NO_WORD_BEFORE_RE)
+
 #' Reddit-specific text cleaning
 #' @keywords internal
 .clean_reddit <- function(texts, config) {
@@ -181,9 +229,19 @@ preprocess_text <- function(data, config = list()) {
 
   # Reddit mentions and subreddit references
   if (isTRUE(config$remove_mentions)) {
-    cleaned <- gsub("u/\\w+", "", cleaned)
-    cleaned <- gsub("r/\\w+", "[subreddit]", cleaned)
-    cleaned <- gsub("@\\w+", "", cleaned)
+    cleaned <- gsub(.USER_PATH_HOST_RE, "\\1/", cleaned, perl = TRUE)
+    cleaned <- gsub(.USER_PATH_RE, "/", cleaned, perl = TRUE)
+    # A placeholder stands in for each removed u/ mention until the @ step has
+    # run, so that step still sees whether a real email domain follows. It is a
+    # run of U+0001 longer than the number of those characters in any one entry,
+    # so removing it afterwards leaves the text's own in place.
+    own <- vapply(gregexpr("\001+", cleaned, useBytes = TRUE),
+                  function(m) sum(attr(m, "match.length")), numeric(1))
+    placeholder <- strrep("\001", max(0, own, na.rm = TRUE) + 1)
+    cleaned <- gsub(.REDDIT_USER_RE, placeholder, cleaned, perl = TRUE)
+    cleaned <- gsub(.SUBREDDIT_RE, "[subreddit]", cleaned, perl = TRUE)
+    cleaned <- gsub(.AT_MENTION_RE, "", cleaned, perl = TRUE)
+    cleaned <- gsub(placeholder, "", cleaned, fixed = TRUE)
   }
 
   # Reddit markdown artifacts
@@ -212,7 +270,7 @@ preprocess_text <- function(data, config = list()) {
 
   # @mentions
   if (isTRUE(config$remove_mentions)) {
-    cleaned <- gsub("@\\w+", "", cleaned)
+    cleaned <- gsub(.AT_MENTION_RE, "", cleaned, perl = TRUE)
   }
 
   # Retweet markers
@@ -254,7 +312,7 @@ preprocess_text <- function(data, config = list()) {
 
   # Basic mention removal
   if (isTRUE(config$remove_mentions)) {
-    cleaned <- gsub("@\\w+", "", cleaned)
+    cleaned <- gsub(.AT_MENTION_RE, "", cleaned, perl = TRUE)
   }
 
   # Hashtag removal

@@ -33,6 +33,49 @@
   when a permanent failure stopped the request after one attempt.
 - A structured Anthropic response cut short by the output token limit is
   now reported as truncated.
+- With `source_type: "reddit"`, mention removal (`remove_mentions`, on by
+  default) no longer alters most words that end in `u` or `r` and are joined to
+  the next word by a slash. It used to, so `manager/lead` became
+  `manage[subreddit]` and `menu/settings` became `men`. A `u/` or `r/` glued to
+  a Latin letter or an ASCII digit, as in `thanksu/name`, now counts as part of
+  that word and is kept. A lone `u` or `r` before a slash, as in `r/w`, still
+  reads as a mention.
+- Mention removal no longer alters a typical email address: a name that ends
+  in a letter or digit, or in one or two underscores after it, and an ASCII
+  letter or digit after the first dot that follows the `@`. Under every source
+  type that removes mentions, `jane.doe@example.com` became `jane.doe.com`. A
+  handle glued to the end of a word is still removed, so `hey@bob` becomes
+  `hey`, unless what follows the `@` reads as an email domain:
+  `hey@bob.Thanks` is kept whole.
+- More mention names are now removed in full. With `source_type: "reddit"`, a
+  `u/` name containing a hyphen lost only its first part. It now goes in full,
+  and so does text joined to it by a hyphen, like `u/bob-style`. A name that
+  begins with a hyphen, such as `u/-name-`, is still kept. A name with a
+  markdown-escaped underscore, such as `u/some\_user`, goes in full too. In a
+  profile path such as `/user/<name>` or `example.com/user/<name>`,
+  `user/<name>` turned into `use[subreddit]`. It is now removed, leaving the
+  slash, and after a host name the path is matched in any letter case. Other
+  profile paths, for example `example.com/en/user/<name>` or
+  `localhost/user/<name>`, now keep the name. A name written with combining
+  marks, in Devanagari or Thai for example, is removed in full as well. An `@`
+  handle still ends at a hyphen, so `@jane-doe` leaves `-doe`.
+- Mention names with non-ASCII letters, in Polish or Russian for example, are
+  now removed in full when `load_corpus_from_config()` runs in an R session
+  that is not using UTF-8. `run_analysis()` already switches such a session to
+  UTF-8 where it can.
+- For corpora with text that mention removal now handles differently, the
+  cleaned `std_text` differs from 1.1.0, and the length and duplicate filters
+  can keep a different set of entries. A `test_mode` sample drawn with the same
+  seed can then select different entries, including entries whose text did not
+  change. Prompts and prompt hashes differ from runs made with 1.1.0, and
+  results can change too. A run started with 1.1.0 and resumed with
+  `run_analysis(resume = TRUE)` keeps the text it loaded. When the corpus is
+  loaded again, `verify_quote()` without an embedding provider marks a quote
+  saved by a 1.1.0 run as `drifted` if the entry no longer contains it, and
+  `export_qdpx()` then selects the whole entry for that coded segment. An entry
+  that the filters now drop is missing from the reloaded corpus, so
+  `verify_quotes()` marks its quotes `drifted` and `export_qdpx()` leaves out
+  its coded segments.
 
 # pakhom 1.1.0
 

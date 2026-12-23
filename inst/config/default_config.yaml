@@ -167,7 +167,11 @@ data:
 
   preprocessing:
     remove_urls: true
-    remove_mentions: true           # Deletes u/ and at-mentions; r/<name> becomes the redaction token [subreddit].
+    # Deletes @mentions (not with source_type "clinical") but leaves an @ inside
+    # a typical email address. With source_type "reddit" it also deletes u/<name>
+    # and the user/<name> part of /user/<name> profile paths, and turns r/<name>
+    # into the redaction token [subreddit].
+    remove_mentions: true
     remove_hashtags: false
     lowercase: false
     min_text_length: 10
